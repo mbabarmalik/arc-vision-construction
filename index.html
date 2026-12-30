@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="ur" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ARC VISION CONSTRUCTION</title>
+<meta name="description" content="61 construction calculators, AI voice quantity calculator, site tools — offline.">
+<meta name="theme-color" content="#0a1628">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.svg">
+<link rel="apple-touch-icon" href="apple-touch-icon.svg">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="ARC VISION">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="topbar">
+  <img class="logo" src="logo.svg" alt="ARC VISION logo">
+  <div class="brand"><b>ARC VISION</b><span>CONSTRUCTION</span></div>
+  <button id="themeBtn" class="themebtn" aria-label="Theme badlein">☀️ Light</button>
+</header>
+<main id="view" class="view"></main>
+<div id="toast" class="toast" role="status"></div>
+<nav class="bottomnav" aria-label="Main">
+  <button class="navbtn on" data-tab="home"><span>⌂</span>Home</button>
+  <button class="navbtn" data-tab="checklist"><span>☑</span>Checklist</button>
+  <button class="navbtn" data-tab="ai"><span>✦</span>AI</button>
+  <button class="navbtn" data-tab="tools"><span>🧭</span>Site Tools</button>
+  <button class="navbtn" data-tab="saved"><span>▣</span>Saved</button>
+</nav>
+<script src="app.js"></script>
+</body>
+</html>

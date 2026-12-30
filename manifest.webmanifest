@@ -1,0 +1,26 @@
+{
+  "name": "ARC VISION CONSTRUCTION",
+  "short_name": "ARC VISION",
+  "description": "61 construction calculators, AI voice quantity calculator aur site tools — offline.",
+  "lang": "ur",
+  "start_url": ".",
+  "scope": ".",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0a1628",
+  "theme_color": "#0a1628",
+  "icons": [
+    {
+      "src": "icon-192.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
