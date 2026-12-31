@@ -1,5 +1,5 @@
 'use strict';
-/* ARC VISION CONSTRUCTION — iOS PWA (mirrors Android v3.2).
+/* ARC VISION CONSTRUCTION v3.3 preview — iOS PWA (web).
    Calculators/formulas ported from Android Java source. Offline, no CDN. */
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1712,7 +1712,7 @@ function parseVoice(raw){
   p.understood=u.trim();return p;
 }
 function voiceCalculate(p,as){
-  as=Object.assign({wallThicknessIn:9,mortarRatio:4,plasterThicknessIn:.5,plasterSides:1,plasterRatio:4,wastagePct:5,steelDiaMm:0,steelSpacingIn:0},as||{});
+  as=Object.assign({wallThicknessIn:9,mortarCement:1,mortarRatio:4,plasterThicknessIn:.5,plasterSides:1,plasterRatio:4,wastagePct:5,steelDiaMm:0,steelSpacingIn:0},as||{});
   if(p.a<=0||p.b<=0)return'Dimensions samajh nahi aaye. Masalan bolen: "10 by 12 ki deewar ki eentein" ya "20 by 15 RCC chhat 5 inch moti ka sariya".';
   let r='';const waste=1+as.wastagePct/100;
   if(p.slab||p.concrete){
@@ -1734,10 +1734,10 @@ function voiceCalculate(p,as){
     const t=(p.thicknessIn>0&&!p.slab)?p.thicknessIn:as.wallThicknessIn;
     if(p.bricks||p.wall){
       const vol=p.a*p.b*(t/12),bricks=vol*13.5*waste;
-      const dry=vol*.30*1.33*waste,cement=(dry/(1+as.mortarRatio))/1.25,sand=dry*as.mortarRatio/(1+as.mortarRatio);
+      const mc=as.mortarCement>0?as.mortarCement:1,dry=vol*.30*1.33*waste,cement=(dry*mc/(mc+as.mortarRatio))/1.25,sand=dry*as.mortarRatio/(mc+as.mortarRatio);
       r+=`Wall ${n(p.a)} x ${n(p.b)} ft, ${n(t)} inch\nWall volume: ${n(vol)} cft\n`;
       if(p.bricks)r+=`Eentein / bricks: ${n(Math.ceil(bricks))}\n`;
-      if(p.cement)r+=`Cement (mortar 1:${n(as.mortarRatio)}): ${n(cement)} bags\n`;
+      if(p.cement)r+=`Cement (mortar ${n(mc)}:${n(as.mortarRatio)}): ${n(cement)} bags\n`;
       if(p.sand)r+=`Sand / rait: ${n(sand)} cft\n`;
     }
     if(p.plaster){
@@ -1748,27 +1748,170 @@ function voiceCalculate(p,as){
   }
   if(p.steel&&!p.slab&&!p.concrete&&!p.wall&&!p.bricks)
     r+=`Steel rough estimate: ${n(p.a*p.b*.9*waste)} kg\n⚠ Steel design structural engineer se lazmi confirm karein.\n`;
-  r+=`\nAssumptions: brick 9x4.5x3 inch, mortar 1:${n(as.mortarRatio)}, RCC 1:2:4 dry factor 1.54, cement bag 50kg (1.25 cft), wastage ${n(as.wastagePct)}%.\nYe estimate hai — final quantity site par confirm karein.`;
+  r+=`\nAssumptions: brick 9x4.5x3 inch, mortar ${n(as.mortarCement>0?as.mortarCement:1)}:${n(as.mortarRatio)}, RCC 1:2:4 dry factor 1.54, cement bag 50kg (1.25 cft), wastage ${n(as.wastagePct)}%.\nYe estimate hai — final quantity site par confirm karein.`;
   return r;
 }
 /* ===== AI chat / cost / design (offline rule-based, ported) ===== */
+/* AI Assistant offline knowledge base (v3.3): simple language for non-technical users.
+   Keywords: Roman Urdu + English + Urdu script + basic Hindi. a=Roman Urdu (default),
+   u=Urdu script (main topics), e=English (main topics). p=priority for specific topics. */
+const AI_KB=[
+{k:['ghar banane ke steps','ghar banane ka tareeqa','ghar kaise banayein','ghar banana hai','steps to build','build a house','construction steps','ghar banane','मकान बनाना','گھر بنانا','گھر بنانے'],
+ a:'Ghar banane ke main steps tartib se:\n1) Plot ki checking aur registry/transfer\n2) Naksha (architect se) aur authority se approval\n3) Zameen ki mitti ka andaza / zaroorat par soil test\n4) Bunyad (foundation) aur DPC\n5) Deewarein (chunaai), column/beam/slab (grey structure)\n6) Plaster, farsh, darwaze/khirkiyan\n7) Bijli, plumbing, paint aur finishing\nHar stage par curing aur checking lazmi hai. Pehle budget bana lein aur 10% extra (contingency) rakhein.',
+ u:'گھر بنانے کے مراحل: پلاٹ کی جانچ اور رجسٹری، نقشہ اور منظوری، بنیاد اور ڈی پی سی، دیواریں اور چھت (گرے اسٹرکچر)، پلاستر اور فرش، پھر بجلی، پلمبنگ اور پینٹ۔ ہر مرحلے پر ترائی (کیورنگ) لازمی ہے اور بجٹ میں 10 فیصد اضافی رکھیں۔',
+ e:'Main steps to build a house: 1) Plot checking and registry, 2) Architect drawing + authority approval, 3) Soil check, 4) Foundation and DPC, 5) Walls, columns, beams, slab (grey structure), 6) Plaster, flooring, doors/windows, 7) Electrical, plumbing, paint and finishing. Keep 10% extra budget for surprises.'},
+{k:['marla','kanal','gaj','square yard','sqft mein kitne','مرلہ','کنال','मरला','कनाल'],
+ a:'Aam hisab (Punjab standard):\n• 1 marla = 272.25 sqft\n• 1 kanal = 20 marla = 5,445 sqft\n• 1 gaj (square yard) = 9 sqft\n• 5 marla = taqreeban 1,361 sqft, 10 marla = 2,722 sqft\nNote: kuch ilaqon mein marla ka size mukhtalif hota hai, registry par likha size lazmi confirm karein. Home par "Marla" calculator se exact hisab nikaalein.',
+ u:'عام حساب: 1 مرلہ = 272.25 مربع فٹ، 1 کنال = 20 مرلہ = 5,445 مربع فٹ، 1 گز = 9 مربع فٹ۔ کچھ علاقوں میں مرلے کا سائز مختلف ہوتا ہے، رجسٹری پر لکھا سائز ضرور تصدیق کریں۔',
+ e:'Standard sizes: 1 marla = 272.25 sqft, 1 kanal = 20 marla = 5,445 sqft, 1 square yard (gaj) = 9 sqft. Some areas use a different marla size, so confirm from the registry documents.'},
+{k:['naksha approve','naksha pass','approval','authority','lda','by laws','by-laws','map approve','naksha','نقشہ','नक्शा'],
+ a:'Naksha approval ke liye:\n• Pehle qualified architect se naksha banwayein (kamron ki setting, roshni, hawa ka khayal rakhein)\n• Apne shehar ki authority (masalan LDA, municipal committee waghera) ke by-laws ke mutabiq setback (aage/peeche chhodi jagah) aur manzil ki hadd confirm karein\n• Registry, CNIC aur plot documents ke sath application dein\n• Approval ke baghair construction par jurmana ya kaam rukne ka khatra hota hai\nFees aur rules shehar ke hisab se mukhtalif hote hain, authority office se confirm karein.',
+ u:'نقشہ پہلے ماہر آرکیٹیکٹ سے بنوائیں، پھر اپنے شہر کی اتھارٹی کے قوانین کے مطابق منظوری لیں۔ منظوری کے بغیر تعمیر پر جرمانہ یا کام رکنے کا خطرہ ہوتا ہے۔'},
+{k:['contractor','thekedaar','thekedar','mistri select','ٹھیکیدار','ठेकेदार'],
+ a:'Contractor select karte waqt:\n• 2-3 contractors se rate lein aur unka purana kaam ja kar dekhein\n• Likha hua agreement lazmi karein: rate, material kis ka, kaam ki tartib, waqt\n• Payment stage-wise dein (bunyad, slab, plaster...), sari raqam advance kabhi na dein\n• Material ki quality aur quantity khud ya kisi bharose wale se check karwayein\n• Roz ka kaam dekhne ke liye apna banda ya supervisor rakhein',
+ u:'ٹھیکیدار چنتے وقت 2-3 سے ریٹ لیں، پرانا کام دیکھیں، لکھا ہوا معاہدہ کریں اور ادائیگی مرحلہ وار دیں۔ ساری رقم ایڈوانس کبھی نہ دیں۔',
+ e:'Choosing a contractor: get rates from 2-3 contractors, visit their previous work, sign a written agreement (rate, who supplies material, timeline), pay stage by stage, and never pay everything in advance.'},
+{k:['plot khareed','plot lena','plot check','zameen khareed','plot lete','پلاٹ','प्लॉट'],
+ a:'Plot lete waqt ye check karein:\n• Registry/transfer aur qabza (possession) wazeh ho, society/authority se plot ki tasdeeq karein\n• Road ki chorai, pani, bijli, sewerage ki sahulat dekhein\n• Zameen ki mitti aur aas paas pani khada hone (flood/seepage) ka andaza lagayein\n• Plot ka size naap kar confirm karein, sirf kagaz par na jayein\n• Qeemat aas paas ke rates se compare karein'},
+{k:['cement quality','cement check','cement achha','cement acha','cement khareed','cement','سیمنٹ','सीमेंट'],
+ a:'Cement check karna:\n• Bori par manufacturing date dekhein — 3 maah se purana cement taqat kho deta hai\n• Cement haath mein lein: thanda aur naram powder ho, ganthain (lumps) na hon\n• Rang halka sabz-surmai (grey-green) hota hai\n• 1 bori = 50 kg, volume taqreeban 1.25 cft\nStore karte waqt zameen se ooncha, khushk jagah rakhein aur deewar se hata kar rakhein.',
+ u:'سیمنٹ کی بوری پر تاریخ دیکھیں، تین ماہ سے پرانا سیمنٹ طاقت کھو دیتا ہے۔ سیمنٹ نرم پاؤڈر ہو، گانٹھیں نہ ہوں۔ ایک بوری 50 کلو ہوتی ہے۔ خشک جگہ زمین سے اونچا رکھیں۔',
+ e:'Checking cement: look at the manufacturing date (older than 3 months loses strength), it should feel cool and smooth with no lumps. One bag = 50 kg, about 1.25 cft. Store it dry and raised off the ground.'},
+{k:['sariya quality','steel quality','sariya check','sariya ka wazan','steel weight','sariya','saria','rebar','steel','سریا','सरिया'],
+ a:'Sariya (steel) ki maloomat:\n• Wazan ka formula: kg per metre = (diameter mm x diameter mm) / 162. Masalan 12mm sariya = 0.888 kg/m\n• Grade 60 sariya aam ghar ke liye istemal hota hai\n• Zyada zang (rust) wala ya patla sariya na lein, wazan tol kar confirm karein\n• Cover: slab mein 20mm, beam/column mein 40mm rakhein\n"Steel rebar" calculator se total wazan aur qeemat nikaalein. Steel ki design engineer se lazmi confirm karein.',
+ u:'سریے کا وزن: کلو فی میٹر = (قطر ملی میٹر × قطر) / 162۔ مثلاً 12 ملی میٹر سریا = 0.888 کلو فی میٹر۔ زنگ آلود سریا نہ لیں اور وزن تول کر تصدیق کریں۔'},
+{k:['eent quality','brick quality','eent check','eentein kitni','brick wall','eent','eentein','brick','chunaai','اینٹ','ईंट'],
+ a:'Eent ki quality aur chunaai:\n• Achhi eent ka rang gehra surkh, kinare seedhay aur awaz bajane par saaf (metallic) hoti hai\n• 9 inch deewar mein taqreeban 13.5 eentein per cft lagti hain\n• Chunaai se pehle eenton ko bhigo lein, warna wo gaare ka pani kheench leti hain\n• Gaara (mortar) aam tor par 1:4 ya 1:6, joints stagger rakhein\n• Deewar ko 3 din nam (curing) rakhein\nExact tadaad ke liye "Brick Wall" calculator use karein.',
+ u:'اچھی اینٹ کا رنگ گہرا سرخ اور آواز صاف ہوتی ہے۔ 9 انچ دیوار میں تقریباً 13.5 اینٹیں فی مکعب فٹ لگتی ہیں۔ چنائی سے پہلے اینٹیں بھگوئیں اور دیوار کو 3 دن نم رکھیں۔'},
+{k:['concrete mix','mix ratio','concrete ratio','ratio kya','concrete','کنکریٹ','कंक्रीट'],
+ a:'Concrete ke aam ratio:\n• PCC (neeche ki teh): 1:4:8\n• Aam RCC slab/beam: 1:2:4\n• Mazboot kaam: 1:1.5:3\nRatio ka matlab hai cement : rait : bajri. Dry volume factor 1.54 rakha jata hai. Concrete daalne ke baad curing 7-14 din lazmi hai. Quantity ke liye "Concrete mix" ya "Slab" calculator dekhein.',
+ u:'کنکریٹ کے عام تناسب: پی سی سی 1:4:8، عام آر سی سی سلیب 1:2:4، مضبوط کام 1:1.5:3۔ تناسب کا مطلب ہے سیمنٹ : ریت : بجری۔ کنکریٹ کے بعد 7 سے 14 دن ترائی لازمی ہے۔',
+ e:'Common concrete ratios (cement : sand : aggregate): PCC 1:4:8, normal RCC slab/beam 1:2:4, stronger work 1:1.5:3. Cure for 7-14 days after pouring.'},
+{k:['rcc aur pcc','pcc aur rcc','rcc pcc farq','pcc kya','rcc kya','pcc','rcc'],
+ a:'RCC aur PCC mein farq:\n• PCC (Plain Cement Concrete): baghair sariye ki concrete, bunyad ke neeche teh aur farsh ke neeche istemal hoti hai. Ratio aam 1:4:8\n• RCC (Reinforced Cement Concrete): sariye wali concrete — slab, beam, column isi se bante hain, kyunke sariya khichao (tension) bardasht karta hai. Ratio aam 1:2:4\nAsaan lafzon mein: jahan taqat aur bojh uthana ho wahan RCC, sirf satah barabar karni ho wahan PCC.',
+ u:'پی سی سی بغیر سریے کی کنکریٹ ہے جو بنیاد کے نیچے تہہ کے لیے استعمال ہوتی ہے۔ آر سی سی سریے والی کنکریٹ ہے جس سے سلیب، بیم اور کالم بنتے ہیں۔'},
+{k:['curing','tarai','pani kitne din','nam rakhna','کیورنگ','ترائی','क्योरिंग'],
+ a:'Curing (tarai) ka matlab hai concrete/deewar ko nam rakhna taake cement poori taqat pakre:\n• Slab/beam/column: 7-14 din tak roz pani dein ya bori/geeli mitti se dhakein\n• Eenton ki deewar: kam az kam 3 din\n• Plaster: 3-4 din\nGarmi mein din mein 2-3 dafa pani dein. Curing na karne se concrete kamzor aur dararain par jati hain — ye sab se sasti mazbooti hai.',
+ u:'کیورنگ یعنی کنکریٹ کو نم رکھنا۔ سلیب اور بیم کو 7 سے 14 دن، دیوار کو 3 دن اور پلاستر کو 3-4 دن پانی دیں۔ ترائی نہ کرنے سے کنکریٹ کمزور ہو جاتی ہے۔',
+ e:'Curing means keeping concrete wet so cement gains full strength: slab/beam/column 7-14 days, brick walls at least 3 days, plaster 3-4 days. Skipping curing makes concrete weak and cracked.'},
+{k:['shuttering','formwork','shuttering kab','شٹرنگ','शटरिंग'],
+ a:'Shuttering (formwork) wo lakri/lohe ka saacha (mould) hai jis mein geeli concrete daali jati hai, taake slab/beam/column apni shakal pakre.\n• Shuttering mazboot, level mein aur sahi supports (props) ke sath ho\n• Aam tor par slab ki shuttering 14 din se pehle nahi kholte, beam ke props zyada din (taqreeban 21 din) rehte hain — lekin final faisla span aur engineer ki hidayat par karein\n• Jaldi kholne se slab jhuk ya gir sakti hai, ye khatarnaak hai',
+ u:'شٹرنگ وہ سانچہ ہے جس میں گیلی کنکریٹ ڈالی جاتی ہے۔ سلیب کی شٹرنگ عام طور پر 14 دن سے پہلے نہیں کھولتے۔ جلدی کھولنے سے سلیب جھک یا گر سکتی ہے۔'},
+{k:['foundation','bunyad','footing','neev','بنیاد','नींव'],
+ a:'Bunyad (foundation) ghar ka bojh zameen tak pohanchati hai:\n• Gehrai mitti par depend karti hai — naram mitti mein gehri aur chori bunyad chahiye\n• Neeche PCC ki teh, phir footing, phir DPC tak chunaai\n• Steel cover aur curing ka khaas khayal rakhein\n• 2 se zyada manzil ya naram mitti ho to soil test aur engineer ki design lazmi hai\nChecklists mein "Foundation" list follow karein.',
+ u:'بنیاد گھر کا بوجھ زمین تک پہنچاتی ہے۔ نرم مٹی میں گہری اور چوڑی بنیاد چاہیے۔ دو سے زیادہ منزل ہو تو مٹی کا ٹیسٹ اور انجینئر کی ڈیزائن لازمی ہے۔',
+ e:'The foundation carries the house load into the ground. Soft soil needs a deeper, wider foundation. For more than 2 floors or soft soil, get a soil test and an engineer design.'},
+{k:['dpc','damp proof','damp','ڈی پی سی'],
+ a:'DPC (Damp Proof Course) deewar ke neeche wali wo teh hai jo zameen ki nami ko oopar deewar mein charhne se rokti hai.\n• Ye aam tor par farsh ki satah ke qareeb, poori deewar ki chorai mein musalsal (continuous) banti hai\n• DPC toot jaye ya reh jaye to deewaron par nami, namak (shora) aur paint kharab hota hai\n• Zameen se lagi deewaron par waterproofing bhi karein',
+ u:'ڈی پی سی دیوار کے نیچے وہ تہہ ہے جو زمین کی نمی کو اوپر چڑھنے سے روکتی ہے۔ یہ پوری دیوار میں مسلسل ہونی چاہیے، ورنہ دیواروں پر نمی اور شورا آ جاتا ہے۔'},
+{k:['waterproof','seepage','leakage','leak','nami','shora','namak','واٹر پروف','सीपेज'],
+ a:'Seepage/nami ka ilaaj pehle wajah dhoondhne se hota hai:\n• Chhat se leak: chhat ki waterproofing aur pani ki nikasi (slope) theek karein\n• Bathroom se: farsh ki waterproofing kar ke pani bhar kar test karein\n• Zameen se nami: DPC check karein, bahir ki deewar par waterproof coating karein\n• Pipe leak ho to pehle plumbing theek karein, phir plaster/paint\nSirf paint karne se seepage nahi rukti, andar ki wajah khatam karna lazmi hai.',
+ u:'سیپیج کا علاج پہلے وجہ تلاش کرنے سے ہوتا ہے: چھت کی واٹر پروفنگ، باتھ روم کی واٹر پروفنگ یا ڈی پی سی چیک کریں۔ صرف پینٹ کرنے سے نمی نہیں رکتی۔',
+ e:'Fix seepage by finding the source first: roof waterproofing and drainage slope, bathroom floor waterproofing with a ponding test, or a broken DPC. Paint alone will not stop dampness.'},
+{k:['plaster','پلاستر','प्लास्टर'],
+ a:'Plaster ki maloomat:\n• Motai aam tor par 12mm (0.5 inch), ratio 1:4 ya 1:6 (cement : rait)\n• Deewar pehle saaf aur nam karein, phir plaster karein\n• Plaster ke baad 3-4 din curing karein\n• Bohat mota plaster ek sath karne se dararain parti hain\nQuantity ke liye "Plaster" calculator use karein.',
+ u:'پلاستر کی موٹائی عام طور پر 12 ملی میٹر اور تناسب 1:4 یا 1:6 ہوتا ہے۔ دیوار پہلے صاف اور نم کریں اور پلاستر کے بعد 3-4 دن ترائی کریں۔'},
+{k:['paint','rang karna','putty','primer','پینٹ','पेंट'],
+ a:'Paint ka sahi tareeqa:\n• Pehle deewar ki dararain bharein, phir primer, phir putty (agar smooth finish chahiye), phir 2 coat paint\n• Coverage taqreeban 100-140 sqft per litre per coat\n• Har coat ko sookhnay dein, geeli deewar par paint na karein\n• Bahir ki deewar ke liye weather-shield type paint behtar hai\n"Paint" calculator se litre aur qeemat nikaalein.',
+ u:'پینٹ سے پہلے دراڑیں بھریں، پرائمر لگائیں، پھر دو کوٹ پینٹ کریں۔ کوریج تقریباً 100 سے 140 مربع فٹ فی لیٹر فی کوٹ ہوتی ہے۔'},
+{k:['tile','tiles','marble','farsh','ٹائل','टाइल'],
+ a:'Tile/marble ki maloomat:\n• Order karte waqt 10% wastage (toot phoot/cutting) rakhein\n• Bathroom farsh mein drain ki taraf halki dhalan (slope) lazmi hai\n• Tiles ke darmiyan joints barabar rakhein aur grout bharein\n• Lagane ke baad tap kar ke check karein — khokhli (hollow) awaz wali tile dobara lagegi\n• Marble thanda aur mazboot hai lekin polish aur dekh bhal mangta hai, tile safai mein asaan hai\n"Tile" calculator quantity de dega.',
+ u:'ٹائل منگواتے وقت 10 فیصد اضافی رکھیں۔ باتھ روم کے فرش میں نالی کی طرف ڈھلان لازمی ہے اور جوڑوں میں گراؤٹ بھریں۔'},
+{k:['bijli','wiring','electrical','mcb','earthing','wire','بجلی','बिजली'],
+ a:'Bijli (electrical) ke bunyadi usool:\n• Wire ka size load ke mutabiq ho — patli wire garam ho kar aag ka sabab ban sakti hai\n• Har circuit ke liye sahi rating ka MCB aur DB board lazmi hai\n• Earthing lazmi karwayein, ye jaan bachati hai\n• Concealed wiring slab/deewar ke waqt hi plan karein, baad mein tor phor mehngi parti hai\n• Kaam hamesha tajurba kaar electrician se karwayein\nLoad ka hisab "Electrical Work" calculator se nikaalein.',
+ u:'تار کا سائز لوڈ کے مطابق ہو، ہر سرکٹ کے لیے ایم سی بی اور ارتھنگ لازمی ہے۔ کام ہمیشہ تجربہ کار الیکٹریشن سے کروائیں۔'},
+{k:['plumbing','pani ki pipe','pipe','tanki','water tank','پلمبنگ','प्लंबिंग'],
+ a:'Plumbing ki maloomat:\n• Pipe achhi quality ka lein, joints par leak test lazmi karein (deewar band karne se pehle)\n• Upar wali tanki (overhead) jitni oonchi hogi, pani ka pressure utna behtar hoga\n• Har bathroom/kitchen ke liye alag valve rakhein taake marammat asaan ho\n• Tanki ka overflow aur vent lazmi rakhein\n"Plumbing" calculator se pipe aur fitting ka estimate nikaalein.',
+ u:'پائپ اچھی کوالٹی کا لیں اور دیوار بند کرنے سے پہلے لیک ٹیسٹ لازمی کریں۔ اوپر والی ٹنکی جتنی اونچی ہوگی پانی کا پریشر اتنا بہتر ہوگا۔'},
+{k:['sewerage','drainage','septic','gutter','naali','nikasi','سیوریج'],
+ a:'Sewerage/drainage ke usool:\n• Pipe mein nikasi ki taraf halki dhalan (slope) lazmi hai, warna pani khada ho kar blockage karega\n• Mod (bend) par manhole/inspection chamber rakhein taake safai asaan ho\n• Septic tank ghar ki bunyad se door aur sahi size ka banayein\n• Barish ke pani ki nikasi alag plan karein\n"Sewerage" calculator se pipe ka estimate nikaalein.'},
+{k:['solar','panel','inverter','battery','سولر','सोलर'],
+ a:'Solar system ki bunyadi maloomat:\n• Pehle apna load ginain: pankhe, lights, fridge, AC — kitne watt, kitne ghante\n• Panel ki capacity rozana energy aur dhoop ke ghanton par depend karti hai\n• Inverter load se taqreeban 30% bara rakhein\n• Battery sirf backup ke liye hoti hai, din mein panel seedha load chalata hai (hybrid system)\n"Solar" calculator mukammal sizing de dega.',
+ u:'سولر کے لیے پہلے اپنا لوڈ گنیں: پنکھے، لائٹس، فریج، اے سی۔ انورٹر لوڈ سے تقریباً 30 فیصد بڑا رکھیں۔ سولر کیلکولیٹر مکمل سائزنگ دے دے گا۔',
+ e:'For solar, first list your load in watts and hours. Inverter should be about 30% bigger than the load. The Solar calculator gives full sizing.'},
+{k:['per sqft','kharcha kitna','kitna kharcha','banane ka kharcha','banane ki cost','total kharcha','cost','kharcha','kharch','estimate','budget','rate','price','لاگت','खर्चा'],
+ a:'Ghar banane ka rough kharcha (Pakistan):\n• Grey structure + aam finishing mila kar taqreeban PKR 4,500-7,500 per sqft par jata hai\n• Sirf grey structure is se kam, premium finishing is se zyada ho sakti hai\n• Shehar, material ke rate aur design se farq parta hai, rates waqt ke sath badalte hain\nAI Cost Estimator se apne plot ka rough estimate lein, phir har material ke liye alag calculators se tafseeli estimate banayein. 10% contingency lazmi rakhein.',
+ u:'گھر بنانے کا تخمینی خرچ تقریباً 4,500 سے 7,500 روپے فی مربع فٹ آتا ہے، شہر اور کوالٹی کے حساب سے فرق پڑتا ہے۔ 10 فیصد اضافی بجٹ ضرور رکھیں۔',
+ e:'Rough house cost in Pakistan is about PKR 4,500-7,500 per sqft including grey structure and normal finishing, depending on city and quality. Keep 10% contingency.'},
+{k:['loan','qarz','bank se','paisay plan','budget plan','قرض'],
+ a:'Budget/loan plan karte waqt:\n• Kul kharcha stage-wise baantein: bunyad, grey structure, finishing — finishing aksar sab se mehngi parti hai\n• 10% contingency (achanak kharcha) alag rakhein\n• Bank loan ke liye aam tor par registry, naksha approval aur income proof chahiye hota hai; sharait bank se confirm karein\n• Qist apni mahana aamdani ke hisab se rakhein, sara budget qarz par na rakhein\n• Material rates barhne ka risk bhi zehen mein rakhein'},
+{k:['safety','hifazat','helmet','scaffold','حفاظت'],
+ a:'Site safety ke bunyadi usool:\n• Oonchai par kaam ho to mazboot scaffold/bans bandhai aur safety belt istemal karein\n• Khudai (excavation) gehri ho to kinare girne se bachao karein, bachon ko site se door rakhein\n• Bijli ki taaron aur geele haathon se bijli ke kaam se bachein\n• Sariya ke kinare, keelein aur tooti lakri saaf rakhein\n• Mazdooron ko helmet, dastane aur jootay dein — chhota kharcha, bari hifazat'},
+{k:['mausam','season','garmi mein concrete','barish mein','sardi mein','موسم'],
+ a:'Mausam ka construction par asar:\n• Sakht garmi mein concrete jaldi sookhti hai — subah/shaam daalein aur curing zyada karein\n• Barish mein khudai aur bunyad ka kaam mushkil hota hai, pani khada na hone dein\n• Sakht sardi mein concrete ki taqat der se banti hai, curing ka waqt barhayein\n• Aam tor par halka mausam (bahaar/khizan) construction ke liye sab se behtar hota hai'},
+{k:['beam','column','slab kya','lintel','بیم','کالم','لنٹل'],
+ a:'Beam, column, slab aur lintel asaan lafzon mein:\n• Column: khada satoon jo oopar ka bojh bunyad tak le jata hai\n• Beam: leti hui mazboot patti jo slab ka bojh column tak pohanchati hai\n• Slab: chhat/farsh ki RCC teh jis par hum chalte hain\n• Lintel: darwaze/khirki ke oopar wali chhoti beam jo oopar ki deewar ka bojh uthata hai\nIn sab ke size aur sariya engineer ki design se hona chahiye.'},
+{k:['deewar kitni moti','deewar motai','9 inch deewar','4.5 inch','wall thickness'],
+ a:'Deewar ki motai:\n• Bahir ki aur bojh uthane wali deewar aam tor par 9 inch hoti hai\n• Andar ki partition deewar 4.5 inch ho sakti hai (jagah bachti hai)\n• 4.5 inch deewar par bhari cheezain latkana aur darwaza lagana mushkil hota hai\n• Frame structure (column/beam) mein deewar sirf parda hoti hai, bojh column uthata hai'},
+{k:['chhat','roof','insulation','garmi chhat','false ceiling','چھت','छत'],
+ a:'Chhat ke baray mein:\n• RCC slab chhat mazboot aur dairpa hoti hai, lekin garmi mein tapti hai\n• Garmi kam karne ke liye chhat par insulation, safed coating ya false ceiling madad karti hai\n• Chhat par pani khada na ho — nikasi ki dhalan aur waterproofing lazmi hai\n• Slab ki motai aur sariya span ke hisab se engineer tay karein\n"Slab" calculator se concrete aur sariya ka estimate nikaalein.'},
+{k:['seedhi','staircase','stair','سیڑھی','सीढ़ी'],
+ a:'Seedhi (staircase) ka aaram deh size:\n• Har step ki oonchai (riser) taqreeban 6-7 inch\n• Step ki chorai (tread) taqreeban 10-11 inch\n• Seedhi ki chorai kam az kam 3 ft rakhein\n• Railing lazmi lagayein, khaas tor par bachon aur buzurgon ke liye\n"Staircase" calculator se steps aur concrete ka hisab nikaalein.'},
+{k:['darwaza','khirki','window','door size','ventilation','roshni','دروازہ','کھڑکی'],
+ a:'Darwaze/khirki aur roshni hawa:\n• Main darwaza aam tor par 3.5-4 ft chora, kamre ka darwaza 3 ft, bathroom 2.5 ft hota hai\n• Har kamre mein khirki is tarah rakhein ke roshni aur hawa dono aayein (cross ventilation behtreen hai)\n• Khirki par jaali (grill) aur machhar jaali ki jagah pehle plan karein\n• Chaukhat achhi lakri/lohe ki lein, deemak se bachao karein'},
+{k:['kitchen','bawarchi','کچن'],
+ a:'Kitchen banate waqt:\n• Sink, choolha aur fridge qareeb rakhein (work triangle) taake kaam asaan ho\n• Chimney/exhaust aur khirki lazmi hai, warna dhuwan aur garmi bharti hai\n• Counter ki oonchai taqreeban 34-36 inch aaram deh hoti hai\n• Farsh par anti-slip tile lagayein\nAI Design Ideas mein kitchen ke mazeed ideas milenge.'},
+{k:['bathroom','washroom','باتھ روم'],
+ a:'Bathroom banate waqt:\n• Farsh ki waterproofing kar ke pani bhar kar test lazmi karein\n• Farsh mein drain ki taraf dhalan rakhein\n• Deewar par kam az kam 7 ft tak tile lagayein\n• Ventilation ke liye khirki ya exhaust fan lazmi hai\n• Concealed plumbing ki jagah pehle plan karein, baad ki tor phor mehngi hai'},
+{k:['deemak','termite','دیمک','दीमक'],
+ a:'Deemak (termite) se bachao:\n• Bunyad ke waqt anti-termite chemical treatment karwana sab se mufeed hai\n• Lakri ke darwaze/chaukhat par deemak-rok polish/chemical lagayein\n• Deewar se lagi lakri aur kagaz/gatta site par na chhodein\n• "Anti Termite" calculator se chemical ki miqdar nikaalein'},
+{k:['mitti test','soil test','mitti kaisi','zameen naram','مٹی'],
+ a:'Mitti (soil) ki jaanch:\n• Naram, bhurbhuri ya pani wali mitti par bunyad gehri/chori karni parti hai\n• 2 se zyada manzil, basement ya naram mitti ho to soil test lazmi karwayein\n• Aas paas ke gharon mein dararain ya jhukao dekhein, ye mitti ki nishani hoti hai\n• AI Structure Design mein mitti ki qism select kar ke ibtedai tajweez le sakte hain, lekin final design engineer se karwayein'},
+{k:['zalzal','zalzala','earthquake','seismic','زلزلہ'],
+ a:'Zalzale se hifazat ke liye:\n• Column/beam ka frame mazboot aur bandha hua (ties/rings sahi fasle par) hona chahiye\n• Deewarein frame ke sath juri hon, bhari chhat aur ghair zaroori bojh kam rakhein\n• Apne shehar ka seismic zone maloom karein (AI Structure Design mein zone select hota hai)\n• Zalzala-prone ilaqe mein engineer ki design lazmi hai, thumb rule par bharosa na karein'},
+{k:['darar','crack','دراڑ'],
+ a:'Deewar ki dararain (cracks):\n• Baal jaisi bareek dararain aksar plaster ki hoti hain, bhar kar paint ho jata hai\n• Chori, terhi (diagonal) ya barhti hui darar khatre ki nishani hai — bunyad baithne ya bojh ki wajah ho sakti hai\n• Darwaze/khirki ke konon se nikalti darar par khaas tawajjo dein\n• Shak ho to engineer ko dikhayein, sirf plaster se chhupana khatarnaak ho sakta hai'},
+{k:['renovation','marammat','purana ghar','repair','مرمت'],
+ a:'Purane ghar ki marammat/renovation:\n• Pehle structure check karein: bunyad, deewarein, chhat ki halat\n• Seepage aur plumbing ki leak pehle theek karein, phir plaster/paint\n• Bijli ki purani wiring badalna hifazat ke liye zaroori ho sakta hai\n• Budget ka 15-20% extra rakhein, purane kaam mein chhupi kharabiyan nikalti hain'},
+{k:['doosri manzil','dusri manzil','floor add','manzil barhana','upar manzil'],
+ a:'Oopar manzil barhane se pehle:\n• Ye confirm karein ke bunyad aur column extra bojh utha sakte hain — engineer se check lazmi hai\n• Purani chhat ki halat aur sariye ke starter (nikle hue sariye) dekhein\n• Authority se approval ki zaroorat bhi par sakti hai\n• Baghair checking manzil barhana khatarnaak hai'},
+{k:['boundary wall','char deewari','boundary'],
+ a:'Boundary wall ke liye:\n• Aam oonchai 5-7 ft hoti hai, har 10-12 ft par pillar (satoon) dein taake deewar na gire\n• Neeche chhoti bunyad aur DPC lazmi hai\n• Main gate ki chorai gari ke hisab se rakhein (aam 10-12 ft)\n• "Brick Wall" calculator se eent, cement aur rait ka hisab nikaalein'},
+{k:['wastage','zaya kitna','extra material','ضیاع'],
+ a:'Material mein wastage (zaya) kitna rakhein:\n• Eent/tile: 5-10%\n• Cement/rait/bajri: taqreeban 5%\n• Sariya cutting: 3-5%\n• Paint: 5-10%\nCalculators mein wastage ka option pehle se hota hai, wahan apne hisab se badal sakte hain. Bohat zyada material ek sath mangwana bhi nuqsan hai, khaas tor par cement.'},
+{k:['material khareed','material check','rate compare','khareedna','خریدنا'],
+ a:'Material khareedne ke usool:\n• 2-3 dukano se rate lein, delivery charges samet compare karein\n• Delivery par miqdar aur quality khud check karein (bori ginti, rait/bajri ka truck naap)\n• Rait saaf ho, mitti/gandagi zyada na ho; bajri mein mitti ke dhele na hon\n• Cement hamesha taaza date wala lein\n• Bill/receipt lazmi lein, baad mein kaam aata hai'},
+{k:['rait','sand quality','sand','ریت','रेत'],
+ a:'Rait (sand) ki quality:\n• Saaf rait haath mein ragadne par haath ganda nahi karti, mitti zyada ho to gaara kamzor hota hai\n• Rait mein namak/shora na ho, warna deewaron par safedi aati hai\n• Plaster ke liye bareek, concrete ke liye darmiyani/moti rait behtar hai\n• "Sand Quality Check" calculator se silt ka hisab nikaalein'},
+{k:['bajri','crush','aggregate','بجری'],
+ a:'Bajri/crush ki quality:\n• Saaf, sakht aur mukhtalif size ke dane hon, mitti ke dhele aur naram pathar na hon\n• Aam concrete ke liye 3/4 inch (20mm) crush istemal hota hai\n• Gandi bajri concrete ko kamzor karti hai, zaroorat par dho lein'},
+{k:['ac load','ac kitne ton','cooling','اے سی'],
+ a:'AC ka size kamre par depend karta hai:\n• Chhota kamra (100-120 sqft): taqreeban 1 ton\n• Darmiyana kamra (150-200 sqft): 1.5 ton\n• Bara kamra/lounge: 2 ton ya zyada\nDhoop wali deewar, oonchi chhat aur zyada log hon to size barh jata hai. "AC Load" calculator se hisab nikaalein. Inverter AC bijli kam khata hai.'},
+{k:['qibla','compass','قبلہ'],
+ a:'Qibla direction ke liye Site Tools mein "Qibla Direction" kholein, location allow karein ya latitude/longitude likhein, phir compass se us bearing par rukh karein.'},
+{k:['design ideas','interior','ghar ka design','kamra design','design'],
+ a:'Design ke liye AI section mein "AI Design Ideas" try karein — kitchen, bathroom, bedroom aur lounge ke ideas milenge. Bunyadi usool: har kamre mein roshni aur hawa, storage ki jagah, aur bijli ke points pehle plan karein. Proper naksha hamesha qualified architect se banwayein.'},
+{k:['estimate kaise','quantity nikaal','quantity kaise','hisab kaise','calculator kaise'],
+ a:'Quantity/estimate nikaalne ka asaan tareeqa:\n• Home screen par mutaliqa calculator kholein (masalan Brick Wall, Slab, Plaster)\n• Lambai, chorai, motai likhein — estimate likhtay hi update hota hai\n• Advanced options mein ratio, wastage aur rates likh kar qeemat bhi nikaalein\n• "Save estimate" se mehfooz karein aur share bhi kar sakte hain\nBol kar hisab ke liye AI Voice Calculator bhi hai.'},
+{k:['mazdoor','labour rate','mistri rate','theka labour','مزدور'],
+ a:'Mazdoori/theke ki aqsaam:\n• Sirf labour rate: material aap ka, kaam contractor ka — quality par control zyada rehta hai\n• With material rate: sab kuch contractor ka — asaan lekin quality check lazmi hai\n• Rozana (daily wage) mazdoor chhote kaam ke liye theek hai\nRate shehar aur kaam ke hisab se mukhtalif hota hai, likha agreement aur stage-wise payment lazmi rakhein.'},
+{k:['shukriya','thanks','thank you','شکریہ'],
+ a:'Bohat shukriya! Koi aur sawal ho to poochein — masalan eent, cement, sariya, curing, kharcha ya ghar banane ke steps. Quantity ke liye home screen ke calculators bhi hazir hain.'}
+];
 function aiAnswer(qRaw){
-  const q=String(qRaw).toLowerCase();
-  if(hasAny(q,'brick','eent','chunaai','wall'))return'Brick wall ke liye: 9 inch wall mein taqreeban 13.5 bricks per cft lagti hain. Mortar ratio aam tor par 1:4 ya 1:6 hota hai. Bricks ko chunaai se pehle bhigo lein, vertical joints stagger rakhein, aur 3 din curing (nam) karein. Exact quantity ke liye home par "Brick Wall" calculator use karein.';
-  if(hasAny(q,'concrete','slab','rcc','mix'))return'Concrete mix ratios: PCC 1:4:8, aam RCC slab/beam 1:2:4, mazboot kaam 1:1.5:3. Dry volume factor 1.54 rakhein. Slab ki curing 7-14 din lazmi hai. Quantity ke liye "Slab / Concrete mix" calculator dekhein.';
-  if(hasAny(q,'steel','sariya','rebar','bar'))return'Steel weight formula: kg per metre = (diameter mm)^2 / 162. Masalan 12mm bar = 0.888 kg/m. Cover slab mein 20mm, beam/column mein 40mm rakhein. "Steel rebar" calculator se total weight aur cost nikaalein.';
-  if(hasAny(q,'cement','bag'))return'1 cement bag = 50 kg, volume taqreeban 1.25 cft. Cement hamesha khushk jagah, zameen se ooncha rakh kar store karein. Purana (3 maah se zyada) cement strength kho deta hai.';
-  if(hasAny(q,'plaster'))return'Plaster thickness aam tor par 12mm (0.5 inch), ratio 1:4 ya 1:6. Surface pehle saaf aur nam karein, phir 3-4 din curing karein. "Plaster" calculator quantity aur cost de dega.';
-  if(hasAny(q,'paint','rang'))return'Paint coverage taqreeban 100-140 sqft per litre per coat hota hai. Primer lazmi lagayein, har coat ko sookhnay dein. "Paint" calculator use karein.';
-  if(hasAny(q,'tile','marble','floor'))return'Tiles mein 10% wastage rakhein. Bathroom floor mein drain ki taraf slope lazmi hai. Joints mein grout bhar kar extra saaf karein. "Tile" calculator dekhein.';
-  if(hasAny(q,'solar','panel','inverter','battery'))return'Solar sizing: daily kWh = load (W) x hours / 1000. Panel capacity taqreeban daily energy / (sun hours x 0.75). Inverter load se 30% bara rakhein. "Solar" calculator mukammal sizing dega.';
-  if(hasAny(q,'cost','kharcha','estimate','budget','rate','price'))return'Rough construction cost (Pakistan, grey structure + finishing) aam tor par PKR 4,500-7,500 per sqft ke darmiyan hota hai, quality aur shehar par depend karta hai. AI Cost Estimator se apne plot ka rough estimate lein, aur har material ke liye alag calculators se detailed estimate banayein.';
-  if(hasAny(q,'foundation','bunyad','footing'))return'Foundation ki depth soil par depend karti hai — naram mitti mein zyada gehri. PCC, steel cover aur curing ka khaas khayal rakhein. Checklists mein "Foundation" list follow karein. Final design engineer se karwayein.';
-  if(hasAny(q,'waterproof','dpc','seepage','leak'))return'DPC layer musalsal rakhein aur zameen se lagi deewarein waterproof karein. Bathroom waterproofing ke baad pani bhar kar test karein. Checklists mein "DPC / Waterproofing" dekhein.';
-  if(hasAny(q,'qibla','compass','direction'))return'Qibla direction ke liye Site Tools mein "Qibla Direction" kholein, location allow karein ya latitude/longitude likhein, phir compass se us bearing par rukh karein.';
-  if(hasAny(q,'design','naksha','map','plan','ghar'))return'Ghar ke design ke liye AI section mein "AI Design Ideas" try karein. Proper naksha hamesha qualified architect/engineer se banwayein aur local authority se approve karwayein.';
-  if(hasAny(q,'salam','hello','hi','assalam'))return'Wa alaikum assalam! Main ARC VISION ka AI assistant hun. Aap mujh se brick, concrete, steel, plaster, paint, tiles, solar, cost estimate ya design ke baray mein pooch sakte hain.';
-  return'Is sawal ka exact jawab mere offline knowledge mein nahi hai. Aap in topics par pooch sakte hain: brick wall, concrete mix, steel weight, cement, plaster, paint, tiles, solar, foundation, waterproofing, cost estimate, design. Detailed quantity ke liye home screen ke calculators use karein.';
+  const q=' '+String(qRaw).toLowerCase().replace(/[؟?.,!;:()"]/g,' ')+' ';
+  if(/^\s*(salam|assalam|hello|hi|hey|aoa)\b/.test(q)&&q.trim().length<30)
+    return'Wa alaikum assalam! Main ARC VISION ka AI assistant hun. Aap mujh se ghar banane ke steps, marla/kanal, naksha approval, contractor, cement, sariya, eent, curing, shuttering, RCC/PCC, seepage, bijli, plumbing, solar ya kharche ke baray mein pooch sakte hain. Neeche diye gaye sawalon par tap kar ke bhi try karein.';
+  let best=null,bestScore=0;
+  for(const topic of AI_KB){
+    let score=topic.p||0,hit=false;
+    for(const kw of topic.k){
+      const matched=/^[a-z0-9 ]+$/.test(kw)
+        ?new RegExp('(^|[^a-z0-9])'+escRe(kw)).test(q)
+        :q.includes(kw);
+      if(matched){hit=true;score+=Math.min(kw.length,24);}
+    }
+    if(hit&&score>bestScore){bestScore=score;best=topic;}
+  }
+  if(best){
+    const urduScript=/[\u0600-\u06FF]/.test(qRaw);
+    const romanUrdu=/\b(kya|kaise|kitna|kitni|kitne|hai|hain|mein|ke liye|ghar|deewar|chhat|bana|karna|karein|wala|wali|aur|nahi|chahiye)\b/.test(q);
+    const lang=(typeof LANG==='string')?LANG:'roman';
+    if((urduScript||lang==='ur')&&best.u)return best.u;
+    if(!romanUrdu&&!urduScript&&lang==='en'&&best.e)return best.e;
+    return best.a;
+  }
+  return'Maazrat, is sawal ka exact jawab mere offline knowledge mein nahi mila. Aap in topics par pooch sakte hain:\n• Ghar banane ke steps, plot, marla/kanal, naksha approval\n• Contractor select karna, material khareedna/check karna\n• Cement, sariya, eent, rait, bajri ki quality\n• Curing, shuttering, RCC/PCC, DPC, waterproofing/seepage\n• Plaster, paint, tile/marble, bijli, plumbing, sewerage, solar\n• Kharcha per sqft, budget/loan, safety, mausam\nMasalan poochein: "Curing kitne din karni chahiye?" ya "5 marla mein kitne sqft hote hain?"\nQuantity ke liye home screen ke 61 calculators use karein, ya AI Voice Calculator mein bol kar hisab nikaalein.';
 }
 function aiCostEstimate(plotSqft,floors,quality,ratePerSqft){
   const covered=plotSqft*floors*.85,names=['Economy','Standard','Premium'],total=covered*ratePerSqft;
@@ -1966,7 +2109,7 @@ function homeView(){
     <b>Add to Home Screen</b>. Phir app offline bhi chalegi.
     <button class="mini" id="dismissInstall">Samajh gaya</button></div>`:''}
   <div class="hero">
-    <div><h1>ARC VISION</h1><p>CONSTRUCTION • 61 calculators • offline</p></div>
+    <div><h1>ARC VISION</h1><p>CONSTRUCTION • 61 calculators • offline • v3.3 preview</p></div>
     <button class="goldbtn" data-go="voice">${toolIcon('mic')} AI Voice</button>
     <button class="ghostbtn" data-go="structure">AI Structure Design</button>
   </div>
@@ -1975,12 +2118,14 @@ function homeView(){
   ${curCat==='AI'?aiCards():`
   <div class="count">${list.length} tools</div>
   <div class="grid">${list.map(c=>`
-    <div class="card" data-calc="${c.id}" role="button" tabindex="0">
-      <button class="star ${favs.has(c.id)?'on':''}" data-fav="${c.id}" aria-label="Favourite">${favs.has(c.id)?'★':'☆'}</button>
-      <div class="cicon">${iconFor(c)}</div><div class="ctitle">${esc(c.title)}</div>
-      <div class="ccat">${esc(c.category)}</div>
+    <div class="card piccard" data-calc="${c.id}" role="button" tabindex="0">
+      <div class="cardimg"><div class="cicon">${iconFor(c)}</div>
+        <img src="imgs/${c.id}.webp" alt="" loading="lazy" onerror="this.remove()">
+        <button class="star ${favs.has(c.id)?'on':''}" data-fav="${c.id}" aria-label="Favourite">${favs.has(c.id)?'★':'☆'}</button></div>
+      <div class="cardmeta"><div class="ctitle">${esc(c.title)}</div>
+      <div class="ccat">${esc(c.category)}</div></div>
     </div>`).join('')||'<p class="muted">Koi calculator nahi mila.</p>'}</div>`}
-  <p class="foot">Estimates planning ke liye hain — structural design engineer se confirm karein.</p>`,'home');
+  <p class="foot">ARC VISION CONSTRUCTION v3.3 preview • Estimates planning ke liye hain — structural design engineer se confirm karein.</p>`,'home');
   const s=$('#search');s.addEventListener('input',()=>{curQuery=s.value;
     const pos=s.selectionStart;homeView();const s2=$('#search');s2.focus();s2.setSelectionRange(pos,pos);});
   $$('[data-cat]').forEach(b=>b.onclick=()=>{curCat=b.dataset.cat;homeView();});
@@ -2003,6 +2148,20 @@ function goAI(which){({voice:voiceView,chat:chatView,cost:costView,design:design
 function aiView(){setView(`<h2 class="ptitle">AI Features</h2>${aiCards()}`,'ai');
   $$('[data-ai]').forEach(b=>b.onclick=()=>goAI(b.dataset.ai));}
 const LEN_UNITS={ft:.3048,in:.0254,m:1,mm:.001,cm:.01};
+/* Ratio fields (v3.3): consecutive "X cement/sand/aggregate ratio" fields with the
+   same prefix render as ONE editable row [1] : [2] : [4]. Inputs keep their data-i
+   index, so vals[] mapping and formulas are unchanged. */
+function ratioPrefixOf(label){
+  const m=/^(.*?)\s*(cement|sand|aggregate)\s+ratio$/i.exec(String(label).trim());
+  return m?{prefix:m[1].trim().toLowerCase(),part:m[2].toLowerCase()}:null;
+}
+function ratioGroupLabel(c,prefix,count){
+  if(prefix==='pcc')return'PCC ratio';
+  if(prefix)return prefix.replace(/\b\w/g,ch=>ch.toUpperCase())+' ratio';
+  if(c.id==='pcc-mix')return'PCC ratio';
+  if(c.id==='plaster')return'Plaster ratio';
+  return count>=3?'Concrete ratio':'Mortar ratio';
+}
 function calcView(id){
   const c=calcById(id);if(!c)return homeView();
   const vals=c.fields.map(f=>f.def),dispUnit=c.fields.map(f=>f.unit);
@@ -2012,6 +2171,31 @@ function calcView(id){
     <input inputmode="decimal" type="number" step="any" data-i="${i}" value="${f.def}">
     ${isLen?`<select data-unit="${i}">${Object.keys(LEN_UNITS).map(u=>`<option ${u===f.unit?'selected':''}>${u}</option>`).join('')}</select>`
       :`<em>${esc(f.unit)}</em>`}</span></label>`;};
+  const ratioHtml=run=>{
+    const parts=run.map(i=>ratioPrefixOf(c.fields[i].label).part);
+    const label=ratioGroupLabel(c,ratioPrefixOf(c.fields[run[0]].label).prefix,run.length);
+    const cap=s=>s[0].toUpperCase()+s.slice(1);
+    return `<div class="field ratiofield"><span>${esc(label)} <small class="muted">(${parts.map(cap).join(' : ')})</small></span>
+    <span class="ratioin">${run.map((i,k)=>`${k?'<b class="ratiocolon">:</b>':''}<span class="ratiopart">
+      <input inputmode="decimal" type="number" step="any" min="0" data-i="${i}" value="${c.fields[i].def}" aria-label="${esc(c.fields[i].label)}">
+      <small>${cap(parts[k])}</small></span>`).join('')}</span></div>`;};
+  const groupHtml=g=>{
+    const idx=c.fields.map((f,i)=>f.group===g?i:-1).filter(i=>i>=0);
+    let html='';
+    for(let k=0;k<idx.length;){
+      const rp=ratioPrefixOf(c.fields[idx[k]].label);
+      if(rp){
+        const run=[idx[k]];let j=k+1;
+        while(j<idx.length){
+          const rp2=ratioPrefixOf(c.fields[idx[j]].label);
+          if(!rp2||rp2.prefix!==rp.prefix)break;
+          run.push(idx[j]);j++;
+        }
+        if(run.length>=2){html+=ratioHtml(run);k=j;continue;}
+      }
+      html+=fieldHtml(idx[k]);k++;
+    }
+    return html;};
   setView(`
   <button class="back" id="backBtn">‹ Back</button>
   <div class="dhead"><div class="cicon big">${iconFor(c)}</div>
@@ -2020,9 +2204,9 @@ function calcView(id){
     return tc?`<button class="chip ${t===id?'on':''}" data-tabcalc="${t}">${esc(tc.title)}</button>`:'';}).join('')}</div>`:''}
   <p class="muted">Main dimensions pehle likhein — estimate likhtay hi update hota hai. Rates aur details Advanced options mein hain. Unit par tap kar ke ft/m/inch/mm badal sakte hain.</p>
   ${groups.map(g=>g===0?`<section class="panel"><h3>${GROUP_NAMES[g]}</h3>
-      <div class="fgrid">${c.fields.map((f,i)=>f.group===g?fieldHtml(i):'').join('')}</div></section>`
+      <div class="fgrid">${groupHtml(g)}</div></section>`
     :`<details class="panel adv" ${g===1?'open':''}><summary>Advanced options — ${GROUP_NAMES[g]}</summary>
-      <div class="fgrid">${c.fields.map((f,i)=>f.group===g?fieldHtml(i):'').join('')}</div></details>`).join('')}
+      <div class="fgrid">${groupHtml(g)}</div></details>`).join('')}
   <section class="panel live"><div class="livehead"><h3>LIVE ESTIMATE</h3><span class="badge">UPDATING</span></div>
     <div id="result"></div></section>
   <div class="btnrow"><button class="goldbtn" id="saveBtn">Save estimate</button>
@@ -2049,22 +2233,64 @@ function calcView(id){
     c.title+'\n'+rows.map(r=>r[0]==='#HEAD'?r[1]+': '+r[2]:r[0]==='#SEC'?'\n'+r[1]:r[0]==='#NOTE'?'\n'+r[1]:r[0]+': '+r[1]).join('\n'));
   render();
 }
-
 function backHead(title,sub){return `<button class="back" onclick="void(0)" id="backBtn">‹ Back</button>
 <h2 class="ptitle">${title}</h2>${sub?`<p class="muted">${sub}</p>`:''}`;}
 function wireBack(fn){const b=$('#backBtn');if(b)b.onclick=fn||aiView;}
+/* ===== Voice language + soft female TTS voice (v3.3) ===== */
+const VOICE_LANGS=[['ur','اردو Urdu','ur-PK'],['en','English','en-US'],['hi','हिन्दी Hindi','hi-IN']];
+function pickVoice(langId){
+  if(typeof speechSynthesis==='undefined')return null;
+  let voices=[];try{voices=speechSynthesis.getVoices()||[];}catch(e){}
+  if(!voices.length)return null;
+  const femaleHints=['female','woman','zira','aria','jenny','sara','salli','joanna','amy','emma',
+    'priya','heera','kalpana','swara','aisha','fatima','maryam','noor','hira','veena','lekha','google हिन्दी'];
+  const maleHints=['male','man','david','daniel','ravi','hemant','george','james','madhur','prabhat'];
+  const pref=langId==='ur'?['ur','hi','en']:langId==='hi'?['hi','ur','en']:['en','ur','hi'];
+  let best=null,bestScore=-1e9;
+  for(const v of voices){
+    const lang=(v.lang||'').toLowerCase(),name=(v.name||'').toLowerCase();
+    let s=0;const pi=pref.findIndex(p=>lang.startsWith(p));
+    if(pi===0)s+=40;else if(pi===1)s+=18;else if(pi===2)s+=6;else s-=20;
+    if(femaleHints.some(h=>name.includes(h)))s+=25;
+    else if(maleHints.some(h=>name.includes(h)))s-=15;
+    if(v.default)s+=2;
+    if(s>bestScore){bestScore=s;best=v;}
+  }
+  return best;
+}
 function voiceView(){
   const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-  setView(`${backHead('AI Voice Calculator','Urdu mein bolen ya Roman Urdu mein likhein. Masalan: "das by barah ki deewar ki eentein" ya "20 by 15 RCC chhat 5 inch moti ka sariya".')}
-  <section class="panel"><textarea id="vq" rows="3" placeholder="10 by 12 ki deewar ki eentein…"></textarea>
+  let vLang=store.get('voiceLang','ur');
+  if(!VOICE_LANGS.some(l=>l[0]===vLang))vLang='ur';
+  setView(`${backHead('AI Voice Calculator','Bol kar ya likh kar quantity nikaalein. Masalan: "das by barah ki deewar ki eentein" ya "20 by 15 RCC chhat 5 inch moti ka sariya".')}
+  <section class="panel">
+  <div class="optlabel">Bolne ki zuban / Voice language</div>
+  <div class="optchips" id="vLangChips">${VOICE_LANGS.map(l=>
+    `<button type="button" class="selchip ${l[0]===vLang?'on':''}" data-vlang="${l[0]}" data-label="${esc(l[1])}" aria-pressed="${l[0]===vLang}">${l[0]===vLang?'<span class="tick">✓</span> ':''}${esc(l[1])}</button>`).join('')}</div>
+  <textarea id="vq" rows="3" placeholder="10 by 12 ki deewar ki eentein…"></textarea>
+  <div id="recBar" class="recbar" hidden>
+    <span class="recmic" id="recMic">🎙</span>
+    <span class="wave" id="recWave" aria-hidden="true">${'<span></span>'.repeat(14)}</span>
+    <span class="rectime" id="recTime">0:00</span>
+    <span class="reclive" id="recLive">Boliye…</span>
+    <button type="button" class="recstop" id="recStop">■ Band karein</button>
+  </div>
   <div class="btnrow"><button class="goldbtn" id="vCalc">Calculate</button>
-  <button class="ghostbtn" id="vMic">🎙 Bol kar (Urdu)</button>
+  <button class="ghostbtn" id="vMic">🎙 Bol kar</button>
   <button class="ghostbtn" id="vSpeak">🔊 Result sunayein</button></div>
-  ${SR?'':'<p class="note">Is browser (Safari) mein voice recognition available nahi hai — likh kar calculate karein, result bilkul waisa hi milega. Kuch iPhones par Safari mic dictation keyboard ke mic button se bhi likh sakte hain.</p>'}
+  ${SR?'':'<p class="note">Is browser (Safari) mein voice recognition available nahi hai — likh kar calculate karein, result bilkul waisa hi milega. Kuch iPhones par keyboard ke mic (dictation) button se bhi likh sakte hain.</p>'}
   <details class="adv"><summary>Assumptions badlein</summary><div class="fgrid">
-  ${[['wallThicknessIn','Wall thickness',9,'in'],['mortarRatio','Mortar ratio 1:',4,''],['plasterSides','Plaster sides',1,''],
-     ['plasterThicknessIn','Plaster thickness',.5,'in'],['wastagePct','Wastage',5,'%'],
-     ['steelDiaMm','Steel dia (0=thumb rule)',0,'mm'],['steelSpacingIn','Steel spacing',0,'in']]
+  <label class="field"><span>Wall thickness</span><span class="fin">
+    <input type="number" step="any" id="as_wallThicknessIn" value="9"><em>in</em></span></label>
+  <div class="field ratiofield"><span>Mortar ratio <small class="muted">(cement : sand)</small></span>
+    <span class="ratioin">
+      <span class="ratiopart"><input type="number" step="any" inputmode="decimal" id="as_mortarCement" value="1" aria-label="Mortar cement ratio"><small>Cement</small></span>
+      <b class="ratiocolon">:</b>
+      <span class="ratiopart"><input type="number" step="any" inputmode="decimal" id="as_mortarRatio" value="4" aria-label="Mortar sand ratio"><small>Sand</small></span>
+    </span></div>
+  ${[['plasterSides','Plaster sides',1,''],['plasterThicknessIn','Plaster thickness',.5,'in'],
+     ['wastagePct','Wastage',5,'%'],['steelDiaMm','Steel dia (0=thumb rule)',0,'mm'],
+     ['steelSpacingIn','Steel spacing',0,'in']]
      .map(a=>`<label class="field"><span>${a[1]}</span><span class="fin">
        <input type="number" step="any" id="as_${a[0]}" value="${a[2]}"><em>${a[3]}</em></span></label>`).join('')}
   </div></details>
@@ -2072,33 +2298,159 @@ function voiceView(){
   ${history.length?`<section class="panel"><h3>History</h3>${history.slice(0,8).map(h=>
     `<div class="rrow"><span>${esc(h.q)}</span><small>${esc(h.date)}</small></div>`).join('')}</section>`:''}`,'ai');
   wireBack();
-  let last='';
+  let last='',dead=false;
+  const paintVL=()=>{
+    $$('#vLangChips [data-vlang]').forEach(b=>{
+      const on=b.dataset.vlang===vLang;
+      b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);
+      b.innerHTML=(on?'<span class="tick">✓</span> ':'')+esc(b.dataset.label);});
+    const mic=$('#vMic');
+    if(mic)mic.textContent='🎙 Bol kar ('+VOICE_LANGS.find(l=>l[0]===vLang)[1]+')';
+  };
+  $$('#vLangChips [data-vlang]').forEach(b=>b.onclick=()=>{
+    vLang=b.dataset.vlang;store.set('voiceLang',vLang);paintVL();});
+  paintVL();
   const run=()=>{const q=$('#vq').value.trim();if(!q){toast('Pehle likhein ya bolen');return;}
-    const as={};['wallThicknessIn','mortarRatio','plasterSides','plasterThicknessIn','wastagePct','steelDiaMm','steelSpacingIn']
+    const as={};['wallThicknessIn','mortarCement','mortarRatio','plasterSides','plasterThicknessIn','wastagePct','steelDiaMm','steelSpacingIn']
       .forEach(k=>as[k]=parseFloat($('#as_'+k).value)||0);
     const p=parseVoice(q);last=voiceCalculate(p,as);
     $('#vOut').textContent='Samjha: '+p.understood+'\n\n'+last;
     history.unshift({q,date:new Date().toLocaleString()});history=history.slice(0,30);store.set('history',history);};
   $('#vCalc').onclick=run;
-  $('#vMic').onclick=()=>{if(!SR){toast('Voice recognition is browser mein nahi — likh kar try karein');return;}
-    const r=new SR();r.lang='ur-PK';r.interimResults=false;
-    r.onresult=e=>{$('#vq').value=e.results[0][0].transcript;run();};
-    r.onerror=()=>toast('Awaz samajh nahi aayi — dobara try karein ya likhein');
-    try{r.start();toast('Boliye… (Urdu)');}catch(e){toast('Mic start nahi hua');}};
-  $('#vSpeak').onclick=()=>{if(!last){toast('Pehle calculate karein');return;}
-    if(!window.speechSynthesis){toast('Text-to-speech available nahi');return;}
-    const u=new SpeechSynthesisUtterance(last.replace(/[⚠→³²]/g,' '));u.lang='ur-PK';
-    speechSynthesis.cancel();speechSynthesis.speak(u);};
+  /* --- WhatsApp-style recording bar --- */
+  let rec=null,wantRec=false,recErr=false,recDone=true,finalText='',recTimer=null,recStart=0;
+  const fmtTime=ms=>{const s=Math.floor(ms/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');};
+  const showBar=(live,unavailable)=>{
+    const bar=$('#recBar');if(!bar)return;
+    bar.hidden=false;bar.classList.toggle('unavailable',!!unavailable);
+    bar.classList.toggle('recording',!unavailable);
+    $('#recLive').textContent=live;
+    $('#recTime').textContent='0:00';
+    $('#recStop').textContent=unavailable?'Theek hai':'■ Band karein';
+  };
+  const hideBar=()=>{const bar=$('#recBar');if(bar){bar.hidden=true;bar.classList.remove('recording','unavailable');}
+    if(recTimer){clearInterval(recTimer);recTimer=null;}};
+  const finishRec=()=>{
+    if(recDone)return;recDone=true;
+    wantRec=false;hideBar();
+    const mic=$('#vMic');if(mic)paintVL();
+    if(dead)return;
+    const txt=finalText.trim();
+    if(txt){$('#vq').value=txt;run();}
+    else if(!recErr)toast('Awaz samajh nahi aayi — dobara try karein ya likhein');
+  };
+  const startRec=()=>{
+    if(wantRec){wantRec=false;try{rec&&rec.stop();}catch(e){finishRec();}return;}
+    if(!SR){
+      showBar('Voice recognition is browser mein available nahi hai (Safari). Neeche likh kar calculate karein, ya keyboard ka mic (dictation) button use karein.',true);
+      return;
+    }
+    finalText='';recErr=false;recDone=false;wantRec=true;recStart=Date.now();
+    showBar('Boliye… ('+VOICE_LANGS.find(l=>l[0]===vLang)[1]+')');
+    recTimer=setInterval(()=>{const el=$('#recTime');
+      if(el)el.textContent=fmtTime(Date.now()-recStart);},250);
+    const launch=()=>{
+      rec=new SR();
+      rec.lang=VOICE_LANGS.find(l=>l[0]===vLang)[2];
+      rec.interimResults=true;
+      try{rec.continuous=true;}catch(e){}
+      rec.onresult=e=>{
+        let interim='';
+        for(let i=e.resultIndex;i<e.results.length;i++){
+          const r=e.results[i];
+          if(r.isFinal)finalText+=r[0].transcript+' ';
+          else interim+=r[0].transcript;
+        }
+        const live=(finalText+interim).trim();
+        const el=$('#recLive');if(el)el.textContent=live||'Boliye…';
+        const ta=$('#vq');if(ta&&live)ta.value=live;
+      };
+      rec.onerror=e=>{
+        if(e.error==='no-speech'||e.error==='aborted')return;
+        recErr=true;wantRec=false;
+        toast(e.error==='not-allowed'||e.error==='service-not-allowed'
+          ?'Mic ki permission nahi mili — browser settings mein mic allow karein, ya likh kar calculate karein'
+          :'Voice recognition mein masla aaya — likh kar try karein');
+      };
+      rec.onend=()=>{
+        if(dead)return;
+        if(wantRec&&!recErr){
+          /* Browser paused (continuous unsupported): restart, keep finalText. */
+          try{launch();return;}catch(e){}
+        }
+        finishRec();
+      };
+      rec.start();
+    };
+    try{launch();}
+    catch(e){wantRec=false;hideBar();toast('Mic start nahi hua — likh kar try karein');}
+  };
+  $('#vMic').onclick=startRec;
+  $('#recStop').onclick=()=>{
+    if(!wantRec){hideBar();return;}
+    wantRec=false;
+    try{rec&&rec.stop();}catch(e){finishRec();}
+    /* If onend does not fire promptly, finish anyway. */
+    setTimeout(()=>{if(!dead&&$('#recBar')&&!$('#recBar').hidden&&!wantRec)finishRec();},600);
+  };
+  /* --- Spoken result: soft gentle lady voice --- */
+  let speaking=false;
+  const speakBtn=$('#vSpeak');
+  const resetSpeak=()=>{speaking=false;if(speakBtn)speakBtn.textContent='🔊 Result sunayein';};
+  if(window.speechSynthesis){
+    try{speechSynthesis.getVoices();
+      speechSynthesis.onvoiceschanged=()=>{try{speechSynthesis.getVoices();}catch(e){}};}catch(e){}
+  }
+  speakBtn.onclick=()=>{
+    if(speaking){try{speechSynthesis.cancel();}catch(e){}resetSpeak();return;}
+    if(!last){toast('Pehle calculate karein');return;}
+    if(!window.speechSynthesis){toast('Text-to-speech is browser mein available nahi');return;}
+    const u=new SpeechSynthesisUtterance(last.replace(/[⚠→³²•]/g,' '));
+    const voice=pickVoice(vLang);
+    if(voice){u.voice=voice;u.lang=voice.lang||VOICE_LANGS.find(l=>l[0]===vLang)[2];}
+    else u.lang=VOICE_LANGS.find(l=>l[0]===vLang)[2];
+    u.pitch=1.1;u.rate=0.92;
+    u.onend=resetSpeak;u.onerror=resetSpeak;
+    speechSynthesis.cancel();
+    speaking=true;speakBtn.textContent='⏹ Awaz band karein';
+    speechSynthesis.speak(u);
+  };
+  sensorCleanup.push(()=>{dead=true;wantRec=false;
+    if(recTimer)clearInterval(recTimer);
+    try{rec&&rec.stop();}catch(e){}
+    try{if(window.speechSynthesis&&speechSynthesis.speaking)speechSynthesis.cancel();}catch(e){}});
 }
+const SUGGESTED_QS=['Ghar banane ke steps kya hain?','5 marla mein kitne sqft hote hain?',
+'Cement achha hai ya nahi, kaise check karein?','Curing kitne din karni chahiye?',
+'RCC aur PCC mein kya farq hai?','Ghar banane ka kharcha per sqft kitna hai?',
+'Contractor select karte waqt kya dekhein?','Deewar mein seepage ka ilaaj kya hai?',
+'Shuttering kab kholni chahiye?','Sariya ka wazan kaise nikaalein?'];
 function chatView(){
-  setView(`${backHead('AI Assistant','Offline assistant — brick, concrete, steel, plaster, solar, cost waghera poochein.')}
-  <div id="chatLog" class="chatlog"><div class="msg ai">Wa alaikum assalam! Main ARC VISION ka AI assistant hun. Sawal likhein.</div></div>
+  setView(`${backHead('AI Assistant','Offline assistant — ghar, material, curing, kharcha waghera simple zuban mein poochein.')}
+  <div class="suggest">${SUGGESTED_QS.map(q=>
+    `<button type="button" class="chip" data-q="${esc(q)}">${esc(q)}</button>`).join('')}</div>
+  <div id="chatLog" class="chatlog"><div class="msg ai">Wa alaikum assalam! Main ARC VISION ka AI assistant hun. Sawal likhein ya oopar diye gaye sawalon par tap karein.</div></div>
   <div class="btnrow"><input id="chatIn" class="search grow" placeholder="Sawal likhein…">
   <button class="goldbtn" id="chatSend">Bhejein</button></div>`,'ai');wireBack();
-  const send=()=>{const q=$('#chatIn').value.trim();if(!q)return;$('#chatIn').value='';
-    $('#chatLog').innerHTML+=`<div class="msg me">${esc(q)}</div><div class="msg ai">${esc(aiAnswer(q))}</div>`;
-    window.scrollTo(0,document.body.scrollHeight);};
-  $('#chatSend').onclick=send;$('#chatIn').addEventListener('keydown',e=>{if(e.key==='Enter')send();});
+  const addMsg=(cls,text)=>{
+    const d=document.createElement('div');d.className='msg '+cls;d.textContent=text;
+    $('#chatLog').appendChild(d);
+    d.scrollIntoView({behavior:'smooth',block:'end'});return d;};
+  const ask=q=>{
+    q=String(q||'').trim();if(!q)return;
+    addMsg('me',q);
+    const typing=addMsg('ai typing','');
+    typing.innerHTML='<span class="tdot"></span><span class="tdot"></span><span class="tdot"></span>';
+    setTimeout(()=>{
+      if(!document.body.contains(typing))return;
+      typing.classList.remove('typing');typing.textContent=aiAnswer(q);
+      typing.scrollIntoView({behavior:'smooth',block:'end'});
+    },450);
+  };
+  const send=()=>{const q=$('#chatIn').value.trim();if(!q)return;$('#chatIn').value='';ask(q);};
+  $('#chatSend').onclick=send;
+  $('#chatIn').addEventListener('keydown',e=>{if(e.key==='Enter')send();});
+  $$('.suggest [data-q]').forEach(b=>b.onclick=()=>ask(b.dataset.q));
 }
 function costView(){
   setView(`${backHead('AI Cost Estimator','Plot size, floors aur quality se rough estimate.')}
@@ -2130,6 +2482,13 @@ function designView(){
   $('#dGo').onclick=()=>$('#dOut').textContent=aiDesignIdeas($('#dRoom').value,$('#dStyle').value);
 }
 function structureView(){
+  /* Single source of truth: summary, highlighted chips and proposal all read `st`. */
+  const st={type:'Residential',soil:'Medium',zone:2};
+  const ST_GROUPS=[
+    ['type','Building type',[['Residential','Residential'],['Commercial','Commercial']]],
+    ['soil','Mitti (soil)',[['Soft','Soft mitti'],['Medium','Medium mitti'],['Hard','Hard mitti']]],
+    ['zone','Seismic zone',[[1,'Zone 1'],[2,'Zone 2'],[3,'Zone 3'],[4,'Zone 4']]]];
+  const summaryText=()=>`Type: ${st.type} • Mitti: ${st.soil} • Seismic zone: Zone ${st.zone}`;
   setView(`${backHead('AI Structure Design','Plan photo/JPEG/PDF upload karein aur dimensions likhein — preliminary column-grid proposal milega. Ye certified structural design nahi hai.')}
   <section class="panel">
   <label class="field"><span>Plan image / PDF</span><input type="file" id="sFile" accept="image/*,.pdf,application/pdf"></label>
@@ -2137,14 +2496,27 @@ function structureView(){
   <div class="fgrid">
   ${[['sLen','Length',60,'ft'],['sWid','Width',30,'ft'],['sFloors','Floors',2,'pcs'],['sRate','Rate',6000,'PKR/sqft']]
     .map(a=>`<label class="field"><span>${a[1]}</span><span class="fin"><input type="number" step="any" id="${a[0]}" value="${a[2]}"><em>${a[3]}</em></span></label>`).join('')}
-  <label class="field"><span>Building type</span><span class="fin"><select id="sType"><option>Residential</option><option>Commercial</option></select></span></label>
   <label class="field"><span>City</span><span class="fin"><input type="text" id="sCity" value="Lahore"></span></label>
-  <label class="field"><span>Seismic zone (1-4)</span><span class="fin"><input type="number" id="sZone" value="2" min="1" max="4"></span></label>
-  <label class="field"><span>Soil</span><span class="fin"><select id="sSoil"><option>Soft</option><option selected>Medium</option><option>Hard</option></select></span></label>
   </div>
+  <div class="selsummary" id="sSummary">${esc(summaryText())}</div>
+  ${ST_GROUPS.map(g=>`<div class="optlabel">${esc(g[1])}</div>
+  <div class="optchips">${g[2].map(o=>{
+    const on=String(st[g[0]])===String(o[0]);
+    return `<button type="button" class="selchip ${on?'on':''}" data-st="${g[0]}" data-val="${esc(o[0])}" data-label="${esc(o[1])}" aria-pressed="${on}">${on?'<span class="tick">✓</span> ':''}${esc(o[1])}</button>`;}).join('')}</div>`).join('')}
   <div class="btnrow"><button class="goldbtn" id="sGo">Proposal banayein</button>
   <button class="ghostbtn" id="sShare">Share</button><button class="ghostbtn" id="sSave">Save</button></div>
   <div id="sGrid"></div><div id="sOut" class="pre"></div></section>`,'ai');wireBack();
+  const paintSt=()=>{
+    const sum=$('#sSummary');if(sum)sum.textContent=summaryText();
+    $$('[data-st]').forEach(b=>{
+      const on=String(st[b.dataset.st])===b.dataset.val;
+      b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);
+      b.innerHTML=(on?'<span class="tick">✓</span> ':'')+esc(b.dataset.label);});
+  };
+  $$('[data-st]').forEach(b=>b.onclick=()=>{
+    st[b.dataset.st]=b.dataset.st==='zone'?+b.dataset.val:b.dataset.val;
+    paintSt();});
+  paintSt();
   let uploaded=false,summary='';
   $('#sFile').onchange=e=>{const f=e.target.files[0];if(!f)return;uploaded=true;
     if(f.type.startsWith('image/')){const url=URL.createObjectURL(f);
@@ -2152,8 +2524,8 @@ function structureView(){
     else $('#sPreview').innerHTML=`<p class="note">PDF select ho gaya (${esc(f.name)}). iOS Safari mein PDF preview yahan nahi dikh sakta — koi baat nahi, neeche dimensions likh kar proposal banayein.</p>`;};
   $('#sGo').onclick=()=>{
     const inp={lengthFt:+$('#sLen').value||60,widthFt:+$('#sWid').value||30,floors:+$('#sFloors').value||1,
-      buildingType:$('#sType').value,city:$('#sCity').value||'—',seismicZone:Math.min(4,Math.max(1,+$('#sZone').value||2)),
-      soil:$('#sSoil').value,ratePerSqft:+$('#sRate').value||6000,planUploaded:uploaded};
+      buildingType:st.type,city:$('#sCity').value||'—',seismicZone:st.zone,
+      soil:st.soil,ratePerSqft:+$('#sRate').value||6000,planUploaded:uploaded};
     const p=structurePropose(inp);summary=p.summary;
     const W=340,H=Math.max(150,Math.min(300,W*inp.widthFt/Math.max(inp.lengthFt,1))),pad=24;
     let g=`<svg viewBox="0 0 ${W} ${H+44}" class="grid-svg" role="img" aria-label="Column grid">`;
@@ -2434,4 +2806,4 @@ function init(){
 }
 if(typeof document!=='undefined'&&document.getElementById('view'))init();
 if(typeof module!=='undefined'&&module.exports)
-  module.exports={CALCS,calcById,parseVoice,voiceCalculate,aiAnswer,aiCostEstimate,aiDesignIdeas,structurePropose,qiblaBearing,CHECKLISTS};
+  module.exports={CALCS,calcById,parseVoice,voiceCalculate,aiAnswer,AI_KB,SUGGESTED_QS,VOICE_LANGS,pickVoice,ratioPrefixOf,ratioGroupLabel,aiCostEstimate,aiDesignIdeas,structurePropose,qiblaBearing,CHECKLISTS};

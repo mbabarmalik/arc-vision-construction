@@ -1,4 +1,4 @@
-/* ARC VISION CONSTRUCTION v3.1 — 4 themes, visual only, layout unchanged.
+/* ARC VISION CONSTRUCTION v3.3 preview — 4 themes, visual only, layout unchanged.
    data-theme = dark|light, data-style = classic|3d|apple|future.
    One rule set; each style re-skins via CSS variables + a few accents. */
 :root{--gold:#d4af37;--gold2:#f2c14e;--gold3:#ffe9a8;--gold-edge:#8a6d1f;
@@ -328,3 +328,103 @@ box-shadow:0 4px 0 var(--btn-edge),0 14px 28px var(--drop),inset 0 1px 0 var(--h
 .brand b{font-size:14px;letter-spacing:1.5px}
 .brand span{letter-spacing:3px}
 .themebtn{padding:7px 8px;font-size:11.5px;white-space:nowrap}
+
+/* ===== v3.3 preview: picture cards, select chips, recording bar, ratio rows ===== */
+/* --- home picture cards: image top, name+category strip below --- */
+.card.piccard{padding:0;overflow:hidden;text-align:center;display:flex;flex-direction:column}
+.cardimg{position:relative;aspect-ratio:4/3;overflow:hidden;flex:0 0 auto;
+background:linear-gradient(150deg,#1a3260,#0a1628 70%);display:flex;align-items:center;justify-content:center}
+html[data-style="apple"] .cardimg{background:linear-gradient(150deg,#2f6fd6,#0a3d91 75%)}
+html[data-style="future"] .cardimg{background:linear-gradient(150deg,#0b2a4a,#020617 75%)}
+html[data-theme="light"] .cardimg{background:linear-gradient(150deg,#33507e,#12233f 75%)}
+html[data-style="apple"][data-theme="light"] .cardimg{background:linear-gradient(150deg,#5b8fe0,#1450b4 75%)}
+.cardimg .cicon{margin:0;position:relative;z-index:0}
+.cardimg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1;display:block}
+.card.piccard .star{position:absolute;top:6px;right:6px;left:auto;z-index:2;
+width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+background:rgba(6,14,28,.55);color:#fff;font-size:18px;padding:0;line-height:1;
+border:1px solid rgba(255,255,255,.35);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+text-shadow:0 1px 3px rgba(0,0,0,.6)}
+.card.piccard .star.on{color:var(--gold2);border-color:var(--gold2);
+text-shadow:0 1px 3px rgba(0,0,0,.6),0 0 9px rgba(242,193,78,.8)}
+html[data-style="future"] .card.piccard::before{z-index:3}
+.cardmeta{padding:10px 8px 12px;flex:1;display:flex;flex-direction:column;justify-content:center;
+background:linear-gradient(180deg,var(--face1),var(--face2));border-top:1px solid var(--border)}
+.cardmeta .ctitle{min-height:2.5em;display:flex;align-items:center;justify-content:center}
+.cardmeta .ccat{margin-top:2px}
+/* --- select chip groups (structure + voice language): filled navy + tick --- */
+.optlabel{font-size:13px;color:var(--muted);margin:14px 0 7px;font-weight:600}
+.optchips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:4px}
+.selchip{background:linear-gradient(180deg,var(--face1),var(--face2));color:var(--text);
+border:1px solid var(--border);border-radius:999px;padding:9px 16px;font-size:14.5px;cursor:pointer;
+box-shadow:0 3px 0 var(--edge),0 6px 11px var(--drop),inset 0 1px 0 var(--hi),inset 0 -2px 4px var(--shade);
+transition:transform .08s,box-shadow .08s}
+.selchip:active{transform:translateY(2px)}
+.selchip.on{background:linear-gradient(180deg,#1d4e9e,#0b2a5b);color:#fff;border-color:var(--gold);
+font-weight:700;box-shadow:0 3px 0 #061a3a,0 7px 14px var(--drop),inset 0 1px 0 rgba(255,255,255,.35),0 0 12px var(--glow)}
+html[data-style="future"] .selchip.on{background:linear-gradient(180deg,#0e4a6e,#062a4a);border-color:var(--gold)}
+.selchip .tick{color:var(--gold2);font-weight:900;margin-inline-end:2px}
+.selsummary{margin:16px 0 2px;padding:11px 14px;border-radius:var(--r-input);
+background:linear-gradient(165deg,var(--face1),var(--face3));border:1px solid var(--gold);
+border-inline-start:4px solid var(--gold);font-weight:700;font-size:15px;
+box-shadow:inset 0 1px 0 var(--hi),0 5px 12px var(--drop)}
+/* --- one-line editable ratio row --- */
+.ratiofield{grid-column:1/-1}
+.ratioin{display:flex;align-items:flex-start;gap:7px;flex-wrap:wrap}
+.ratiopart{display:flex;flex-direction:column;align-items:center;gap:3px;flex:0 1 84px;min-width:62px}
+.ratiopart input{width:100%;min-width:0;padding:11px 6px;text-align:center;
+border-radius:var(--r-input);border:1px solid var(--border);
+background:linear-gradient(180deg,var(--face3),var(--input));color:var(--text);font-size:16px;font-weight:700;
+box-shadow:inset 0 3px 8px var(--inset),inset 0 -1px 0 var(--hi),0 1px 0 var(--hi)}
+html[data-style="apple"] .ratiopart input{border-color:transparent;background:var(--input)}
+.ratiopart input:focus{outline:none;border-color:var(--gold);
+box-shadow:inset 0 3px 8px var(--inset),0 0 0 3px var(--glow),0 6px 14px var(--drop)}
+.ratiopart small{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.5px}
+.ratiocolon{align-self:center;font-size:19px;font-weight:800;color:var(--gold);padding-bottom:16px}
+/* --- WhatsApp-style voice recording bar --- */
+.recbar{display:flex;align-items:center;gap:10px;margin:12px 0;padding:10px 12px;
+border-radius:999px;border:1px solid #e5484d;
+background:linear-gradient(180deg,var(--face1),var(--face2));
+box-shadow:0 4px 0 var(--edge),0 10px 20px var(--drop),inset 0 1px 0 var(--hi)}
+.recbar[hidden]{display:none}
+.recmic{flex:0 0 auto;width:38px;height:38px;border-radius:50%;display:flex;align-items:center;
+justify-content:center;background:#e5484d;color:#fff;font-size:18px;
+box-shadow:0 0 0 0 rgba(229,72,77,.55)}
+.recbar.recording .recmic{animation:recpulse 1.2s ease-out infinite}
+@keyframes recpulse{0%{box-shadow:0 0 0 0 rgba(229,72,77,.55);transform:scale(1)}
+70%{box-shadow:0 0 0 12px rgba(229,72,77,0);transform:scale(1.07)}
+100%{box-shadow:0 0 0 0 rgba(229,72,77,0);transform:scale(1)}}
+.wave{flex:0 0 auto;display:flex;align-items:center;gap:2.5px;height:26px}
+.wave span{width:3px;height:8px;border-radius:2px;background:#e5484d;opacity:.85}
+.recbar.recording .wave span{animation:wavebar .8s ease-in-out infinite alternate}
+.wave span:nth-child(2n){animation-delay:.12s}.wave span:nth-child(3n){animation-delay:.24s}
+.wave span:nth-child(4n){animation-delay:.36s}.wave span:nth-child(5n){animation-delay:.48s}
+.wave span:nth-child(7n){animation-delay:.6s}
+@keyframes wavebar{from{height:6px}to{height:24px}}
+.rectime{flex:0 0 auto;font-variant-numeric:tabular-nums;font-weight:700;color:#e5484d;min-width:36px}
+.reclive{flex:1;min-width:0;font-size:14px;line-height:1.35;word-break:break-word;
+max-height:64px;overflow-y:auto}
+.recstop{flex:0 0 auto;background:#e5484d;color:#fff;border:0;border-radius:999px;
+padding:9px 14px;font-weight:700;font-size:13.5px;cursor:pointer;
+box-shadow:0 3px 0 #9e2b30,0 6px 12px var(--drop)}
+.recstop:active{transform:translateY(2px);box-shadow:0 1px 0 #9e2b30}
+.recbar.unavailable{border-color:var(--border);border-radius:var(--r-card)}
+.recbar.unavailable .recmic{background:var(--muted);animation:none}
+.recbar.unavailable .wave,.recbar.unavailable .rectime{display:none}
+.recbar.unavailable .recstop{background:linear-gradient(180deg,var(--btn1),var(--btn2) 45%,var(--btn3));
+color:var(--btn-text);box-shadow:0 3px 0 var(--btn-edge)}
+/* --- AI chat: suggested questions + typing indicator + multiline answers --- */
+.suggest{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 12px}
+.suggest .chip{white-space:normal;text-align:start;line-height:1.3}
+.msg{white-space:pre-wrap;word-break:break-word}
+.msg.typing{display:flex;gap:5px;align-items:center;padding:14px 16px}
+.tdot{width:8px;height:8px;border-radius:50%;background:var(--muted);
+animation:tdot 1s ease-in-out infinite}
+.tdot:nth-child(2){animation-delay:.15s}.tdot:nth-child(3){animation-delay:.3s}
+@keyframes tdot{0%,60%,100%{transform:translateY(0);opacity:.5}30%{transform:translateY(-5px);opacity:1}}
+@media(prefers-reduced-motion:reduce){
+.recbar.recording .recmic,.recbar.recording .wave span,.tdot{animation:none}}
+
+html[dir="rtl"] .card.piccard .star{right:auto;left:6px}
+.fgrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.field{min-width:0}
