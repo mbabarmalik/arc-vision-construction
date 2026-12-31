@@ -316,3 +316,15 @@ box-shadow:0 4px 0 var(--btn-edge),0 14px 28px var(--drop),inset 0 1px 0 var(--h
 .card,.goldbtn,.ghostbtn,.chip,.themebtn,.rowbtn,.navbtn,.toast{transition:none}
 .card:hover,.card:active,.goldbtn:active,.ghostbtn:active,.chip:active,
 .themebtn:active,.rowbtn:active,.navbtn:active{transform:none}}
+
+/* v3.2 Urdu RTL */
+[dir="rtl"] body{text-align:right}
+[dir="rtl"] .bottomnav{flex-direction:row-reverse}
+[dir="rtl"] input,[dir="rtl"] select,[dir="rtl"] textarea{text-align:right}
+[dir="rtl"] .topbar{flex-direction:row-reverse}
+/* v3.2 header fits language button */
+.topbar{gap:6px}
+.logo{width:38px;height:38px}
+.brand b{font-size:14px;letter-spacing:1.5px}
+.brand span{letter-spacing:3px}
+.themebtn{padding:7px 8px;font-size:11.5px;white-space:nowrap}
