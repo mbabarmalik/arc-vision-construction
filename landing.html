@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="ur">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ARC VISION CONSTRUCTION — 61 Calculators, Urdu Voice & AI Tools</title>
+<meta name="description" content="ARC VISION CONSTRUCTION: 61 construction calculators, Urdu AI voice calculator, AI structure design, cost estimator aur 9 site tools. Android APK aur iPhone PWA download karein.">
+<meta property="og:title" content="ARC VISION CONSTRUCTION v3.1">
+<meta property="og:description" content="Site par hisaab, ab seconds mein. 61 calculators, Urdu voice, AI tools — ek hi app mein.">
+<meta property="og:type" content="website">
+<style>
+:root{
+  --navy:#07142e; --navy2:#0b2150; --blue:#1457d9; --cyan:#38bdf8; --teal:#2dd4bf;
+  --grey:#94a3b8; --light:#e8eefc; --card:rgba(255,255,255,.06); --line:rgba(148,197,255,.22);
+  --radius:22px;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--navy);color:var(--light);line-height:1.65;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+/* background glow */
+.bg{position:fixed;inset:0;z-index:-1;background:
+  radial-gradient(700px 420px at 85% -5%,rgba(20,87,217,.45),transparent 60%),
+  radial-gradient(600px 400px at -10% 30%,rgba(45,212,191,.18),transparent 60%),
+  radial-gradient(800px 500px at 50% 110%,rgba(56,189,248,.16),transparent 60%),
+  linear-gradient(180deg,#07142e 0%,#081a3d 45%,#050f24 100%)}
+.bg::after{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(148,197,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(148,197,255,.05) 1px,transparent 1px);background-size:52px 52px;mask-image:radial-gradient(ellipse at 50% 0%,#000 30%,transparent 75%)}
+/* nav */
+nav{position:sticky;top:0;z-index:50;backdrop-filter:blur(14px);background:rgba(7,20,46,.78);border-bottom:1px solid var(--line)}
+.nav-in{display:flex;align-items:center;gap:12px;padding:10px 20px;max-width:1120px;margin:0 auto}
+.nav-in img{width:44px;height:44px;object-fit:contain}
+.nav-name{font-weight:800;letter-spacing:.06em;font-size:15px}
+.nav-name small{display:block;font-weight:600;color:var(--grey);letter-spacing:.22em;font-size:10px}
+.nav-links{margin-left:auto;display:flex;gap:22px;font-size:14px;color:#c7d6f5}
+.nav-links a:hover{color:#fff}
+.nav-cta{background:linear-gradient(135deg,var(--blue),var(--cyan));color:#fff!important;padding:9px 18px;border-radius:999px;font-weight:700}
+@media(max-width:640px){.nav-links a:not(.nav-cta){display:none}}
+/* hero */
+.hero{text-align:center;padding:64px 20px 40px}
+.hero .logo{width:min(240px,58vw);height:auto;filter:drop-shadow(0 18px 44px rgba(20,87,217,.55))}
+.badge{display:inline-block;margin-top:18px;padding:6px 16px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:#bcd6ff;font-size:13px;font-weight:600;letter-spacing:.04em}
+h1{font-size:clamp(34px,7vw,64px);line-height:1.08;font-weight:900;letter-spacing:.01em;margin-top:16px}
+h1 .grad{background:linear-gradient(92deg,#7dd3fc,#38bdf8 40%,#2dd4bf);-webkit-background-clip:text;background-clip:text;color:transparent}
+.tagline{max-width:680px;margin:18px auto 0;font-size:clamp(16px,2.6vw,20px);color:#c7d6f5}
+.tagline b{color:#fff}
+.cta-row{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;margin-top:34px}
+.btn{display:inline-flex;align-items:center;gap:10px;padding:16px 28px;border-radius:16px;font-weight:800;font-size:16px;transition:transform .15s,box-shadow .15s}
+.btn:hover{transform:translateY(-2px)}
+.btn-android{background:linear-gradient(135deg,#16a34a,#22c55e);color:#fff;box-shadow:0 14px 34px rgba(34,197,94,.35)}
+.btn-iphone{background:linear-gradient(135deg,var(--blue),var(--cyan));color:#fff;box-shadow:0 14px 34px rgba(20,87,217,.45)}
+.btn small{display:block;font-size:12px;font-weight:600;opacity:.9;text-align:left}
+.btn .ic{font-size:26px;line-height:1}
+.cta-note{margin-top:14px;font-size:13px;color:var(--grey)}
+/* stats */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:46px auto 8px;max-width:920px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:22px 10px;text-align:center}
+.stat b{font-size:clamp(26px,4.5vw,38px);display:block;background:linear-gradient(92deg,#7dd3fc,#2dd4bf);-webkit-background-clip:text;background-clip:text;color:transparent}
+.stat span{font-size:13px;color:#b9c9e8;font-weight:600}
+@media(max-width:640px){.stats{grid-template-columns:repeat(2,1fr)}}
+/* sections */
+section{padding:56px 0 8px}
+.kicker{text-align:center;color:var(--cyan);font-weight:800;letter-spacing:.28em;font-size:12px;text-transform:uppercase}
+h2{text-align:center;font-size:clamp(26px,4.6vw,40px);font-weight:900;margin-top:8px}
+.sub{text-align:center;color:#b9c9e8;max-width:640px;margin:12px auto 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin-top:34px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:24px;transition:transform .15s,border-color .15s}
+.card:hover{transform:translateY(-3px);border-color:rgba(125,211,252,.55)}
+.card .ic{font-size:32px}
+.card h3{margin:12px 0 6px;font-size:18px}
+.card p{color:#b9c9e8;font-size:14.5px}
+.chip{display:inline-block;margin-top:12px;padding:3px 11px;border-radius:999px;background:rgba(56,189,248,.14);color:#7dd3fc;font-size:12px;font-weight:700}
+/* calculator chips */
+.calc-cloud{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:30px}
+.calc-cloud span{padding:9px 17px;border:1px solid var(--line);border-radius:999px;background:rgba(255,255,255,.05);font-size:14px;font-weight:600;color:#dbeafe}
+.calc-cloud span:hover{border-color:var(--cyan);color:#fff}
+/* themes */
+.themes{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px;margin-top:36px}
+.theme{text-align:center}
+.phone{width:168px;height:330px;margin:0 auto;border-radius:34px;padding:10px;position:relative;box-shadow:0 24px 50px rgba(0,0,0,.5)}
+.screen{width:100%;height:100%;border-radius:26px;overflow:hidden;padding:16px 12px;text-align:left;font-size:11px}
+.screen .bar{height:8px;border-radius:99px;margin-bottom:12px}
+.screen .ttl{font-weight:800;font-size:13px;margin-bottom:10px}
+.screen .tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.screen .tile{border-radius:12px;padding:10px 8px;font-weight:700;font-size:10.5px;line-height:1.35}
+.screen .tile i{display:block;font-style:normal;font-size:17px;margin-bottom:4px}
+.screen .pill{margin-top:12px;text-align:center;padding:8px;border-radius:99px;font-weight:800;font-size:11px}
+/* Classic Navy */
+.t-classic .phone{background:#0a1f44;border:2px solid #2b4a86}
+.t-classic .screen{background:linear-gradient(180deg,#0b2150,#07142e);color:#e8eefc}
+.t-classic .bar{background:#1457d9;width:55%}
+.t-classic .tile{background:rgba(255,255,255,.08);border:1px solid rgba(148,197,255,.3)}
+.t-classic .pill{background:#1457d9;color:#fff}
+/* 3D */
+.t-3d .phone{background:linear-gradient(145deg,#334155,#0f172a);border:2px solid #64748b}
+.t-3d .screen{background:linear-gradient(160deg,#1e293b,#0b1220);color:#f1f5f9}
+.t-3d .bar{background:linear-gradient(90deg,#38bdf8,#2dd4bf);width:55%}
+.t-3d .tile{background:linear-gradient(145deg,#334155,#1e293b);box-shadow:5px 5px 12px rgba(0,0,0,.55),-3px -3px 8px rgba(148,163,184,.25);border-radius:14px}
+.t-3d .pill{background:linear-gradient(145deg,#0ea5e9,#2563eb);color:#fff;box-shadow:0 8px 18px rgba(14,165,233,.45)}
+/* Apple-inspired */
+.t-apple .phone{background:#111;border:2px solid #444}
+.t-apple .screen{background:#f5f5f7;color:#1d1d1f}
+.t-apple .bar{background:#d2d2d7;width:40%}
+.t-apple .tile{background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.08);border-radius:16px}
+.t-apple .pill{background:#0071e3;color:#fff}
+/* Futuristic */
+.t-future .phone{background:#020617;border:2px solid #22d3ee;box-shadow:0 0 34px rgba(34,211,238,.45),0 24px 50px rgba(0,0,0,.6)}
+.t-future .screen{background:radial-gradient(220px 160px at 80% 0%,rgba(34,211,238,.35),transparent),#030b1f;color:#cffafe}
+.t-future .bar{background:linear-gradient(90deg,#22d3ee,#a78bfa);width:60%;box-shadow:0 0 12px rgba(34,211,238,.8)}
+.t-future .tile{background:rgba(34,211,238,.08);border:1px solid rgba(34,211,238,.5);box-shadow:inset 0 0 14px rgba(34,211,238,.15)}
+.t-future .pill{background:linear-gradient(90deg,#0891b2,#7c3aed);color:#fff;box-shadow:0 0 18px rgba(124,58,237,.6)}
+.theme h3{margin-top:18px;font-size:17px}
+.theme p{color:#b9c9e8;font-size:13.5px;max-width:230px;margin:4px auto 0}
+/* steps */
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin-top:34px}
+.step{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:26px}
+.step .num{width:42px;height:42px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:18px;background:linear-gradient(135deg,var(--blue),var(--cyan));color:#fff}
+.step h3{margin:14px 0 6px}
+.step p,.step li{color:#b9c9e8;font-size:14.5px}
+.step ol{padding-left:20px}
+.step li{margin:5px 0}
+.step li b{color:#fff}
+/* download band */
+.band{margin-top:64px;background:linear-gradient(135deg,rgba(20,87,217,.35),rgba(45,212,191,.18));border:1px solid var(--line);border-radius:30px;padding:46px 26px;text-align:center}
+.band img{width:110px;height:auto}
+.band h2{margin-top:10px}
+.disclaimer{margin-top:44px;border:1px dashed rgba(250,204,21,.45);background:rgba(250,204,21,.06);border-radius:var(--radius);padding:22px 26px;color:#fde68a;font-size:14.5px}
+.disclaimer b{color:#facc15}
+footer{margin-top:64px;border-top:1px solid var(--line);padding:34px 20px 44px;text-align:center;color:var(--grey);font-size:14px}
+footer img{width:56px;height:auto;margin-bottom:10px}
+footer .fname{color:#e8eefc;font-weight:800;letter-spacing:.14em}
+</style>
+</head>
+<body>
+<div class="bg"></div>
+
+<nav>
+  <div class="nav-in">
+    <img src="logo.svg" alt="ARC VISION logo">
+    <div class="nav-name">ARC VISION<small>CONSTRUCTION</small></div>
+    <div class="nav-links">
+      <a href="#features">Features</a>
+      <a href="#calculators">Calculators</a>
+      <a href="#themes">Themes</a>
+      <a href="#download" class="nav-cta">Download v3.1</a>
+    </div>
+  </div>
+</nav>
+
+<header class="hero wrap">
+  <img class="logo" src="logo.svg" alt="ARC VISION CONSTRUCTION logo">
+  <div><span class="badge">✦ Version 3.1 &nbsp;•&nbsp; Android + iPhone &nbsp;•&nbsp; Offline kaam kare</span></div>
+  <h1>ARC VISION<br><span class="grad">CONSTRUCTION</span></h1>
+  <p class="tagline"><b>Site par hisaab, ab seconds mein.</b><br>
+  61 calculators, Urdu voice calculator aur AI tools — brick, slab, steel se le kar poori cost estimate tak, sab kuch ek hi app mein. Baghair internet ke bhi.</p>
+  <div class="cta-row">
+    <a class="btn btn-android" href="https://github.com/mbabarmalik/arc-vision-construction/releases/download/v3.1/arc-vision-construction.apk">
+      <span class="ic">🤖</span><span><small>Android ke liye</small>APK Download karein</span>
+    </a>
+    <a class="btn btn-iphone" href="https://mbabarmalik.github.io/arc-vision-construction/">
+      <span class="ic">🍎</span><span><small>iPhone ke liye</small>App kholein (PWA)</span>
+    </a>
+  </div>
+  <p class="cta-note">Free hai • Koi sign-up nahi • Android APK seedha install, iPhone par Home Screen mein add karein</p>
+
+  <div class="stats">
+    <div class="stat"><b>61</b><span>Calculators</span></div>
+    <div class="stat"><b>9</b><span>Site Tools</span></div>
+    <div class="stat"><b>4</b><span>Themes</span></div>
+    <div class="stat"><b>100%</b><span>Offline Ready</span></div>
+  </div>
+</header>
+
+<main class="wrap">
+
+<section id="features">
+  <p class="kicker">Highlights</p>
+  <h2>Ek app, poori site ka hisaab</h2>
+  <p class="sub">Contractor ho, mistri ho ya ghar banane wala — quantity, material aur cost ka andaza ab notebook ke baghair.</p>
+  <div class="grid">
+    <div class="card"><div class="ic">🧮</div><h3>61 Calculators</h3><p>Brick wall, slab, column, beam, tile, plaster, steel, road, survey, solar aur bohat kuch — har calculator mein material ki mukammal tafseel.</p><span class="chip">Basic + Advanced + Live Estimate</span></div>
+    <div class="card"><div class="ic">🎙️</div><h3>AI Voice Calculator (Urdu)</h3><p>Bol kar quantity batayein — Urdu mein. App sun kar hisaab laga deti hai, haath busy hon to bhi kaam rukta nahi.</p><span class="chip">Urdu default</span></div>
+    <div class="card"><div class="ic">🏗️</div><h3>AI Structure Design</h3><p>Plan ki photo, JPEG ya PDF upload karein — column-grid ki ibtidai tajweez (preliminary proposal) milti hai.</p><span class="chip">Plan upload</span></div>
+    <div class="card"><div class="ic">💰</div><h3>AI Cost Estimator</h3><p>Plot size aur floors batayein, poori building ki takhmeena cost aur material ka andaza foran lein.</p><span class="chip">Live estimate</span></div>
+    <div class="card"><div class="ic">💬</div><h3>AI Chat &amp; Design Ideas</h3><p>Construction ke sawal poochhein aur ghar ke design ideas lein — app ke andar hi.</p><span class="chip">AI assistant</span></div>
+    <div class="card"><div class="ic">🛠️</div><h3>9 Site Tools</h3><p>QR / barcode scanner, decibel meter, level, compass, Qibla direction aur mazeed tools — site par alag devices ki zaroorat nahi.</p><span class="chip">Scanner • Level • Qibla</span></div>
+    <div class="card"><div class="ic">✅</div><h3>Checklists</h3><p>Har stage ki checklist — foundation se finishing tak, koi kaam bhoolne ka chance nahi.</p><span class="chip">Stage-wise</span></div>
+    <div class="card"><div class="ic">📴</div><h3>Offline + Dark / Light</h3><p>Internet na ho to bhi calculators chalte hain. Navy-blue / grey dark aur light theme, aankhon ke liye araam-deh.</p><span class="chip">Dark • Light</span></div>
+  </div>
+</section>
+
+<section id="calculators">
+  <p class="kicker">Calculators</p>
+  <h2>Har kaam ka calculator</h2>
+  <p class="sub">61 calculators mein se kuch mashhoor misalein — har ek mein cement, ret (sand), bajri (aggregate), sariya (steel) aur bricks ki quantity ke sath.</p>
+  <div class="calc-cloud">
+    <span>🧱 Brick Wall</span><span>🏢 Slab / RCC</span><span>🏛️ Column</span><span>📏 Beam</span>
+    <span>🔲 Tile &amp; Flooring</span><span>🎨 Plaster</span><span>🔩 Steel / Sariya</span><span>🛣️ Road</span>
+    <span>📐 Survey &amp; Area</span><span>☀️ Solar</span><span>🪜 Staircase</span><span>🚪 Door &amp; Window</span>
+    <span>🖌️ Paint</span><span>💧 Water Tank</span><span>🧱 Concrete Mix</span><span>➕ aur 46 mazeed…</span>
+  </div>
+</section>
+
+<section id="themes">
+  <p class="kicker">4 Themes</p>
+  <h2>Apna style chunein</h2>
+  <p class="sub">Ek hi app, chaar mukhtalif look — jo dil kare, wo theme laga lein.</p>
+  <div class="themes">
+    <div class="theme t-classic">
+      <div class="phone"><div class="screen"><div class="bar"></div><div class="ttl">ARC VISION</div>
+        <div class="tiles"><div class="tile"><i>🧱</i>Brick Wall</div><div class="tile"><i>🏢</i>Slab</div><div class="tile"><i>🎙️</i>Voice Calc</div><div class="tile"><i>💰</i>Estimate</div></div>
+        <div class="pill">61 Calculators</div></div></div>
+      <h3>Classic Navy</h3><p>Asal navy-blue / grey look — saaf, professional, har waqt bharosa.</p>
+    </div>
+    <div class="theme t-3d">
+      <div class="phone"><div class="screen"><div class="bar"></div><div class="ttl">ARC VISION</div>
+        <div class="tiles"><div class="tile"><i>🧱</i>Brick Wall</div><div class="tile"><i>🏢</i>Slab</div><div class="tile"><i>🎙️</i>Voice Calc</div><div class="tile"><i>💰</i>Estimate</div></div>
+        <div class="pill">61 Calculators</div></div></div>
+      <h3>3D Style</h3><p>Ubhre hue cards aur gehri shadows — har button haath mein mehsoos ho.</p>
+    </div>
+    <div class="theme t-apple">
+      <div class="phone"><div class="screen"><div class="bar"></div><div class="ttl">ARC VISION</div>
+        <div class="tiles"><div class="tile"><i>🧱</i>Brick Wall</div><div class="tile"><i>🏢</i>Slab</div><div class="tile"><i>🎙️</i>Voice Calc</div><div class="tile"><i>💰</i>Estimate</div></div>
+        <div class="pill">61 Calculators</div></div></div>
+      <h3>Apple-inspired</h3><p>Halka, saaf aur minimal — iPhone jaisa naram, premium ehsaas.</p>
+    </div>
+    <div class="theme t-future">
+      <div class="phone"><div class="screen"><div class="bar"></div><div class="ttl">ARC VISION</div>
+        <div class="tiles"><div class="tile"><i>🧱</i>Brick Wall</div><div class="tile"><i>🏢</i>Slab</div><div class="tile"><i>🎙️</i>Voice Calc</div><div class="tile"><i>💰</i>Estimate</div></div>
+        <div class="pill">61 Calculators</div></div></div>
+      <h3>Futuristic</h3><p>Neon glow aur dark sci-fi look — raat ko site par bhi zabardast.</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <p class="kicker">Tareeqa</p>
+  <h2>Kaise kaam karti hai?</h2>
+  <div class="steps">
+    <div class="step"><div class="num">1</div><h3>Calculator chunein</h3><p>61 calculators mein se apna kaam chunein — ya Urdu mein bol kar voice calculator ko batayein.</p></div>
+    <div class="step"><div class="num">2</div><h3>Size likhein</h3><p>Lambai, chorai, unchai — feet/inch ya meter mein. Basic, Advanced ya Live Estimate mode istemal karein.</p></div>
+    <div class="step"><div class="num">3</div><h3>Result lein</h3><p>Cement bags, bricks, steel, ret, bajri aur takhmeena cost — sab ek screen par, share karne ke liye tayyar.</p></div>
+  </div>
+</section>
+
+<section id="download">
+  <div class="band">
+    <img src="logo.svg" alt="ARC VISION logo">
+    <h2>Abhi download karein — v3.1</h2>
+    <p class="sub">Android par APK install karein, iPhone par Safari se Home Screen mein add karein. Dono par offline chale gi.</p>
+    <div class="cta-row">
+      <a class="btn btn-android" href="https://github.com/mbabarmalik/arc-vision-construction/releases/download/v3.1/arc-vision-construction.apk">
+        <span class="ic">🤖</span><span><small>Android APK • v3.1</small>Download karein</span>
+      </a>
+      <a class="btn btn-iphone" href="https://mbabarmalik.github.io/arc-vision-construction/">
+        <span class="ic">🍎</span><span><small>iPhone PWA</small>App kholein</span>
+      </a>
+    </div>
+  </div>
+
+  <div class="steps">
+    <div class="step"><div class="num">🤖</div><h3>Android install</h3>
+      <ol>
+        <li>Upar wala <b>APK Download</b> button dabayein.</li>
+        <li>Download hone par file kholein aur <b>Install</b> karein.</li>
+        <li>Agar phone ijazat mange to <b>“Allow from this source”</b> on kar dein.</li>
+      </ol>
+    </div>
+    <div class="step"><div class="num">🍎</div><h3>iPhone install</h3>
+      <ol>
+        <li><b>Safari</b> mein app kholein: <b>mbabarmalik.github.io/arc-vision-construction</b></li>
+        <li>Neeche <b>Share</b> button (⬆️) dabayein.</li>
+        <li><b>“Add to Home Screen”</b> chunein — app icon ban jaye ga.</li>
+      </ol>
+    </div>
+  </div>
+
+  <div class="disclaimer">
+    <b>⚠️ Note:</b> App ke tamam estimates aur AI tajaveez sirf <b>planning aur ibtidai andaze</b> ke liye hain. Asal construction se pehle kisi qualified structural engineer se design lazmi check karwayein — khaas taur par column, beam aur slab ke muamle mein.
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <img src="logo.svg" alt="ARC VISION logo">
+  <div class="fname">ARC VISION</div>
+  <p>ARC VISION CONSTRUCTION • Version 3.1<br>Site par hisaab, ab seconds mein.</p>
+</footer>
+
+</body>
+</html>

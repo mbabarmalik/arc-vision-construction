@@ -1,4 +1,4 @@
-const CACHE='arc-vision-v1';
+const CACHE='arc-vision-v3.1';
 const ASSETS=['.','index.html','styles.css','app.js','manifest.webmanifest','logo.svg',
 'apple-touch-icon.svg','icon-192.svg','icon-512.svg'];
 self.addEventListener('install',e=>{e.waitUntil(

@@ -1,5 +1,5 @@
 'use strict';
-/* ARC VISION CONSTRUCTION — iOS PWA (mirrors Android v3.0).
+/* ARC VISION CONSTRUCTION — iOS PWA (mirrors Android v3.1).
    Calculators/formulas ported from Android Java source. Offline, no CDN. */
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -2349,13 +2349,29 @@ function toolView(id){
   }
 }
 /* ===== Init ===== */
+const STYLES=[['classic','🎨 Classic'],['3d','🎨 3D'],['apple','🎨 Apple'],['future','🎨 Future']];
+function metaColor(){const d=document.documentElement.dataset;
+  if(d.style==='future')return '#020617';
+  if(d.style==='apple')return d.theme==='light'?'#f2f2f7':'#000000';
+  return d.theme==='light'?'#eef1f6':'#0a1628';}
 function applyTheme(t){document.documentElement.dataset.theme=t;store.set('theme',t);
   const m=document.querySelector('meta[name="theme-color"]');
-  if(m)m.content=t==='light'?'#eef1f6':'#0a1628';
+  if(m)m.content=metaColor();
   const b=$('#themeBtn');if(b)b.textContent=t==='light'?'🌙 Dark':'☀️ Light';}
+function applyStyle(s){if(!STYLES.some(x=>x[0]===s))s='3d';
+  document.documentElement.dataset.style=s;store.set('style',s);
+  const m=document.querySelector('meta[name="theme-color"]');
+  if(m)m.content=metaColor();
+  const b=$('#styleBtn');if(b)b.textContent=STYLES.find(x=>x[0]===s)[1];}
 function init(){
+  applyStyle(store.get('style','3d'));
   applyTheme(store.get('theme','dark'));
   $('#themeBtn').onclick=()=>applyTheme(document.documentElement.dataset.theme==='light'?'dark':'light');
+  const sb=$('#styleBtn');
+  if(sb)sb.onclick=()=>{const cur=document.documentElement.dataset.style||'3d';
+    const i=STYLES.findIndex(x=>x[0]===cur);
+    const next=STYLES[(i+1)%STYLES.length][0];applyStyle(next);
+    toast('Theme: '+STYLES.find(x=>x[0]===next)[1].replace('🎨 ',''));};
   $$('.navbtn').forEach(b=>b.onclick=()=>{
     ({home:homeView,checklist:checklistView,ai:aiView,tools:toolsView,saved:savedView}[b.dataset.tab]||homeView)();});
   homeView();
