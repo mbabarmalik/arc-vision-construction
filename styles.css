@@ -158,7 +158,7 @@ color:var(--btn-text);border-color:var(--btn-edge);font-weight:700;
 box-shadow:0 3px 0 var(--btn-edge),0 7px 14px var(--drop),inset 0 1px 0 var(--btn-hi),inset 0 -2px 5px var(--btn-shade),0 0 12px var(--glow)}
 .count{color:var(--muted);font-weight:600;letter-spacing:1px;margin:2px 0 10px}
 /* ---------- grid cards ---------- */
-.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:11px;perspective:900px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;perspective:900px}
 @media(min-width:640px){.grid{grid-template-columns:repeat(4,1fr)}}
 .card{position:relative;background:linear-gradient(165deg,var(--face1),var(--face2) 60%,var(--face3));
 border:1px solid var(--border);border-radius:var(--r-card);padding:16px 8px 12px;text-align:center;cursor:pointer;
@@ -332,7 +332,7 @@ box-shadow:0 4px 0 var(--btn-edge),0 14px 28px var(--drop),inset 0 1px 0 var(--h
 /* ===== v3.3 preview: picture cards, select chips, recording bar, ratio rows ===== */
 /* --- home picture cards: image top, name+category strip below --- */
 .card.piccard{padding:0;overflow:hidden;text-align:center;display:flex;flex-direction:column}
-.cardimg{position:relative;aspect-ratio:4/3;overflow:hidden;flex:0 0 auto;
+.cardimg{position:relative;aspect-ratio:1/1.08;overflow:hidden;flex:0 0 auto;
 background:linear-gradient(150deg,#1a3260,#0a1628 70%);display:flex;align-items:center;justify-content:center}
 html[data-style="apple"] .cardimg{background:linear-gradient(150deg,#2f6fd6,#0a3d91 75%)}
 html[data-style="future"] .cardimg{background:linear-gradient(150deg,#0b2a4a,#020617 75%)}
@@ -348,10 +348,13 @@ text-shadow:0 1px 3px rgba(0,0,0,.6)}
 .card.piccard .star.on{color:var(--gold2);border-color:var(--gold2);
 text-shadow:0 1px 3px rgba(0,0,0,.6),0 0 9px rgba(242,193,78,.8)}
 html[data-style="future"] .card.piccard::before{z-index:3}
-.cardmeta{padding:10px 8px 12px;flex:1;display:flex;flex-direction:column;justify-content:center;
-background:linear-gradient(180deg,var(--face1),var(--face2));border-top:1px solid var(--border)}
-.cardmeta .ctitle{min-height:2.5em;display:flex;align-items:center;justify-content:center}
-.cardmeta .ccat{margin-top:2px}
+.cardmeta{position:absolute;left:0;right:0;bottom:0;z-index:2;padding:24px 6px 7px;
+display:flex;flex-direction:column;justify-content:flex-end;color:#fff;pointer-events:none;
+background:linear-gradient(180deg,rgba(4,10,22,0),rgba(4,10,22,.45) 38%,rgba(4,10,22,.9))}
+.cardmeta .ctitle{font-size:12.5px;line-height:1.15;display:flex;align-items:center;justify-content:center;
+text-shadow:0 1px 3px rgba(0,0,0,.85)}
+.cardmeta .ccat{font-size:8.5px;letter-spacing:.5px;margin-top:2px;line-height:1.1;color:rgba(255,255,255,.78);
+white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* --- select chip groups (structure + voice language): filled navy + tick --- */
 .optlabel{font-size:13px;color:var(--muted);margin:14px 0 7px;font-weight:600}
 .optchips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:4px}
