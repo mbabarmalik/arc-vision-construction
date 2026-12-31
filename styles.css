@@ -330,7 +330,7 @@ box-shadow:0 4px 0 var(--btn-edge),0 14px 28px var(--drop),inset 0 1px 0 var(--h
 .themebtn{padding:7px 8px;font-size:11.5px;white-space:nowrap}
 
 /* ===== v3.3 preview: picture cards, select chips, recording bar, ratio rows ===== */
-/* --- home picture cards v3.3.4: same-size name text, opaque text strip --- */
+/* --- home picture cards v3.3.5: transparent gradient overlay, clear crisp same-size text (Babar final) --- */
 .card.piccard{padding:0;overflow:hidden;text-align:center;display:flex;flex-direction:column}
 .cardimg{position:relative;aspect-ratio:1/1.45;overflow:hidden;flex:0 0 auto;
 background:linear-gradient(150deg,#1a3260,#0a1628 70%);display:flex;align-items:center;justify-content:center}
@@ -350,14 +350,11 @@ text-shadow:0 1px 3px rgba(0,0,0,.6),0 0 9px rgba(242,193,78,.8)}
 html[data-style="future"] .card.piccard::before{z-index:5}
 .cardmeta{position:absolute;left:0;right:0;bottom:0;height:40px;z-index:3;
 padding:3px 4px;display:flex;align-items:center;justify-content:center;color:#fff;pointer-events:none;
-background:#0b2142;
-border-top:2px solid #c9962e;
-box-shadow:inset 0 1px 0 rgba(255,255,255,.18)}
-.cardmeta .ctitle{max-width:100%;font-size:14px;font-weight:800;line-height:1.02;letter-spacing:0;
+background:linear-gradient(180deg,rgba(4,12,26,0) 0%,rgba(4,12,26,.45) 32%,rgba(4,12,26,.86) 100%);
+border-top:none;box-shadow:none}
+.cardmeta .ctitle{max-width:100%;font-size:14.5px;font-weight:800;line-height:1.08;letter-spacing:0;
 text-align:center;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;
-transform:perspective(220px) rotateX(10deg);transform-origin:50% 100%;
-text-shadow:0 1px 0 #9db8dd,0 2px 0 #5f7fae,0 3px 0 #2c4a78,0 5px 0 #122a4d,
-0 7px 9px rgba(0,0,0,.92),0 0 12px rgba(0,0,0,.6)}
+transform:none;text-shadow:0 1px 3px rgba(0,0,0,.85)}
 .cardmeta .ccat{display:none}
 /* --- select chip groups (structure + voice language): filled navy + tick --- */
 .optlabel{font-size:13px;color:var(--muted);margin:14px 0 7px;font-weight:600}
