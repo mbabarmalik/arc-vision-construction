@@ -2122,7 +2122,7 @@ function homeView(){
       <div class="cardimg"><div class="cicon">${iconFor(c)}</div>
         <img src="imgs/${c.id}.webp" alt="" loading="lazy" onerror="this.remove()">
         <button class="star ${favs.has(c.id)?'on':''}" data-fav="${c.id}" aria-label="Favourite">${favs.has(c.id)?'★':'☆'}</button></div>
-      <div class="cardmeta"><div class="ctitle">${esc(c.title)}</div>
+      <div class="cardmeta"><div class="ctitle${c.title.length>15?' long':''}">${esc(c.title)}</div>
       <div class="ccat">${esc(c.category)}</div></div>
     </div>`).join('')||'<p class="muted">Koi calculator nahi mila.</p>'}</div>`}
   <p class="foot">ARC VISION CONSTRUCTION v3.3 preview • Estimates planning ke liye hain — structural design engineer se confirm karein.</p>`,'home');
