@@ -330,9 +330,9 @@ box-shadow:0 4px 0 var(--btn-edge),0 14px 28px var(--drop),inset 0 1px 0 var(--h
 .themebtn{padding:7px 8px;font-size:11.5px;white-space:nowrap}
 
 /* ===== v3.3 preview: picture cards, select chips, recording bar, ratio rows ===== */
-/* --- home picture cards v3.3.2: 90% picture, 10% 3D text overlay --- */
+/* --- home picture cards v3.3.3: picture-dominant, ~1.7x bigger 3D name text --- */
 .card.piccard{padding:0;overflow:hidden;text-align:center;display:flex;flex-direction:column}
-.cardimg{position:relative;aspect-ratio:1/1.35;overflow:hidden;flex:0 0 auto;
+.cardimg{position:relative;aspect-ratio:1/1.45;overflow:hidden;flex:0 0 auto;
 background:linear-gradient(150deg,#1a3260,#0a1628 70%);display:flex;align-items:center;justify-content:center}
 html[data-style="apple"] .cardimg{background:linear-gradient(150deg,#2f6fd6,#0a3d91 75%)}
 html[data-style="future"] .cardimg{background:linear-gradient(150deg,#0b2a4a,#020617 75%)}
@@ -349,19 +349,21 @@ text-shadow:0 1px 3px rgba(0,0,0,.6)}
 text-shadow:0 1px 3px rgba(0,0,0,.6),0 0 9px rgba(242,193,78,.8)}
 html[data-style="future"] .card.piccard::before{z-index:5}
 /* soft fade only behind the slim text zone, picture stays dominant */
-.cardimg::after{content:"";position:absolute;left:0;right:0;bottom:0;height:26%;z-index:2;pointer-events:none;
+.cardimg::after{content:"";position:absolute;left:0;right:0;bottom:0;height:34%;z-index:2;pointer-events:none;
 background:linear-gradient(180deg,rgba(3,8,20,0),rgba(3,8,20,.38) 55%,rgba(3,8,20,.88))}
-.cardmeta{position:absolute;left:0;right:0;bottom:0;height:10.5%;min-height:16px;z-index:3;
-padding:0 5px;display:flex;align-items:center;justify-content:center;color:#fff;pointer-events:none;
+.cardmeta{position:absolute;left:0;right:0;bottom:0;height:18%;min-height:30px;z-index:3;
+padding:2px 4px;display:flex;align-items:center;justify-content:center;color:#fff;pointer-events:none;
 background:linear-gradient(180deg,rgba(5,15,34,.08),rgba(5,15,34,.72));
 border-top:1px solid rgba(242,193,78,.55);
 box-shadow:0 -6px 14px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.18)}
-.cardmeta .ctitle{max-width:100%;font-size:11.5px;font-weight:800;line-height:1;letter-spacing:.15px;
-white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+.cardmeta .ctitle{max-width:100%;font-size:19.5px;font-weight:800;line-height:1.02;letter-spacing:0;
+text-align:center;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;
 transform:perspective(220px) rotateX(10deg);transform-origin:50% 100%;
-text-shadow:0 1px 0 #9db8dd,0 2px 0 #5f7fae,0 3px 0 #2c4a78,0 4px 0 #122a4d,
-0 5px 7px rgba(0,0,0,.9),0 0 10px rgba(0,0,0,.55)}
-.cardmeta .ctitle.long{font-size:9.3px;letter-spacing:0}
+text-shadow:0 1px 0 #9db8dd,0 2px 0 #5f7fae,0 3px 0 #2c4a78,0 5px 0 #122a4d,
+0 7px 9px rgba(0,0,0,.92),0 0 12px rgba(0,0,0,.6)}
+.cardmeta .ctitle.mid{font-size:16.5px}
+.cardmeta .ctitle.long{font-size:14.5px}
+.cardmeta .ctitle.xlong{font-size:13px;line-height:1.05}
 .cardmeta .ccat{display:none}
 /* --- select chip groups (structure + voice language): filled navy + tick --- */
 .optlabel{font-size:13px;color:var(--muted);margin:14px 0 7px;font-weight:600}
