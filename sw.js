@@ -1,7 +1,7 @@
-/* ARC VISION CONSTRUCTION v3.3 preview — offline cache.
+/* ARC VISION CONSTRUCTION v3.4 — offline cache.
    Core assets precached; calculator pictures (imgs/*.webp) precached one by one
    (a missing picture never breaks install) and runtime cache-first after that. */
-const CACHE='arc-vision-v3.3.5';
+const CACHE='arc-vision-v3.4';
 const ASSETS=['.','index.html','styles.css','app.js','manifest.webmanifest','logo.svg',
 'apple-touch-icon.svg','icon-192.svg','icon-512.svg','landing.html'];
 const IMGS=['brick-wall','slab','column','beam','lintel','tile',
@@ -14,7 +14,8 @@ const IMGS=['brick-wall','slab','column','beam','lintel','tile',
 'road-gradient','road-material','super-elevation','solar','bricks-volume','circular-brick-wall',
 'pcc-mix','ceiling','dpc','slope-grade','angle-calc','electrical-work',
 'ac-load','plumbing','sewerage','sand-pile','brick-quality','cement-quality',
-'sand-quality'].map(id=>'imgs/'+id+'.webp');
+'sand-quality','light-calculator',
+'design-kitchen-modern','design-kitchen-classic','design-kitchen-minimal','design-bathroom-modern','design-bathroom-classic','design-bathroom-minimal','design-bedroom-modern','design-bedroom-classic','design-bedroom-minimal','design-living-tv-lounge-modern','design-living-tv-lounge-classic','design-living-tv-lounge-minimal','design-dining-modern','design-dining-classic','design-dining-minimal','design-drawing-room-modern','design-drawing-room-classic','design-drawing-room-minimal','design-porch-modern','design-porch-classic','design-porch-minimal','design-terrace-modern','design-terrace-classic','design-terrace-minimal'].map(id=>'imgs/'+id+'.webp');
 self.addEventListener('install',e=>{e.waitUntil(
   caches.open(CACHE).then(async c=>{
     await c.addAll(ASSETS);

@@ -432,3 +432,15 @@ animation:tdot 1s ease-in-out infinite}
 html[dir="rtl"] .card.piccard .star{right:auto;left:6px}
 .fgrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 .field{min-width:0}
+
+/* v3.4 */
+.openrow{display:grid;grid-template-columns:1fr 70px 90px 90px 36px;gap:8px;align-items:end;margin:8px 0}
+.openrow label{display:flex;flex-direction:column;gap:4px;font-size:12px}
+.openrow input,.extracard input{width:100%;padding:9px;border-radius:10px;border:1px solid var(--border,#334155);background:var(--surface,#0f223f);color:inherit}
+.extracard{border:1px solid var(--border,#334155);border-radius:14px;padding:10px;margin:10px 0}
+.plotpoly{fill:rgba(212,175,55,.14);stroke:#d4af37;stroke-width:2.5}
+.ramark{fill:none;stroke:#22c55e;stroke-width:2}
+.designimg,.planimg{width:100%;border-radius:14px;margin:12px 0;display:block}
+.planpdf{width:100%;height:420px;border:0;border-radius:14px;margin:12px 0;background:#fff}
+.voldisp{font-size:12px;display:flex;gap:6px;align-items:center}
+@media(max-width:560px){.openrow{grid-template-columns:1fr 60px 76px 76px 32px}}
