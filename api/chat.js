@@ -1,27 +1,30 @@
-/* ARC VISION CONSTRUCTION v3.5 — Arc AI online backend (Vercel serverless).
+/* ARC VISION CONSTRUCTION v3.5.1 — ARC AI online backend (Vercel serverless).
    The Gemini API key lives ONLY in the Vercel environment variable
    GEMINI_API_KEY. It is never sent to the browser, never committed to git,
    and never included in any response. No dependencies — global fetch only.
 
    POST { messages:[{role:'user'|'model', text}], imageBase64?, imageMime?, lang? }
      -> { reply }  or  { error }
-   GET  -> { ok:true, service:'Arc AI' }  (health check, no key info) */
+   GET  -> { ok:true, service:'ARC AI' }  (health check, no key info) */
 
 const MAX_MSG_CHARS = 4000;          // per message
 const MAX_MESSAGES = 12;             // history kept
 const MAX_IMAGE_B64 = 4 * 1024 * 1024 * 1.37; // ~4 MB image, base64 inflated
 const UPSTREAM_TIMEOUT_MS = 25000;
 
-// Free-tier friendly flash models. GEMINI_MODEL env var overrides the first
-// choice; on a 404 (model id retired/renamed) we fall back down the chain.
+// Free-tier models (Dec 2026). GEMINI_MODEL env var, if set, is tried first;
+// on ANY upstream non-OK (400/403/404 model retired, 429 quota per model)
+// we fall back down the chain and only give up after all models fail.
 const MODEL_CHAIN = [
-  process.env.GEMINI_MODEL || 'gemini-2.5-flash',
-  'gemini-2.0-flash',
-  'gemini-1.5-flash'
+  process.env.GEMINI_MODEL,
+  'gemini-helium',
+  'gemini-3.8-flash',
+  'gemini-4-hydrogen',
+  'gemini-2.5-flash'
 ].filter((m, i, a) => m && a.indexOf(m) === i);
 
 const SYSTEM_PROMPT = [
-  'You are Arc AI, the assistant inside the ARC VISION CONSTRUCTION app (ARC Vision, Pakistan).',
+  'You are ARC AI, the assistant inside the ARC VISION CONSTRUCTION app (ARC Vision, Pakistan).',
   'You are a practical Pakistan construction expert: quantities (eentein, cement, rait, bajri, sariya/sootar),',
   'rates guidance in PKR, marla/gaj/sqft, curing, shuttering, RCC, plaster, tile, paint, plumbing, electrical,',
   'plot/room sizes, and step-by-step ghar banane ki guidance.',
@@ -49,7 +52,7 @@ function rateLimited(ip) {
 function cors(res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, x-arc-debug');
 }
 
 async function callGemini(model, payload, key) {
@@ -74,7 +77,7 @@ async function callGemini(model, payload, key) {
 module.exports = async function handler(req, res) {
   cors(res);
   if (req.method === 'OPTIONS') { res.status(204).end(); return; }
-  if (req.method === 'GET') { res.status(200).json({ ok: true, service: 'Arc AI' }); return; }
+  if (req.method === 'GET') { res.status(200).json({ ok: true, service: 'ARC AI' }); return; }
   if (req.method !== 'POST') { res.status(405).json({ error: 'Sirf POST allowed hai.' }); return; }
 
   const ip = String(req.headers['x-forwarded-for'] || req.socket?.remoteAddress || 'unknown')
@@ -86,7 +89,7 @@ module.exports = async function handler(req, res) {
 
   const key = process.env.GEMINI_API_KEY;
   if (!key) {
-    res.status(503).json({ error: 'Online Arc AI abhi set nahi hua — offline jawab use karein.' });
+    res.status(503).json({ error: 'Online ARC AI abhi set nahi hua — offline jawab use karein.' });
     return;
   }
 
@@ -142,32 +145,35 @@ module.exports = async function handler(req, res) {
     generationConfig: { temperature: 0.6, maxOutputTokens: 1200 }
   };
 
+  const debug = String(req.headers['x-arc-debug'] || '') === '1';
+  const tried = [];
   let lastStatus = 0;
   for (const model of MODEL_CHAIN) {
     let upstream;
     try {
       upstream = await callGemini(model, payload, key);
     } catch (e) {
-      res.status(502).json({ error: 'Online Arc AI se rabta nahi ho raha — thodi der baad try karein.' });
-      return;
+      tried.push({ model, status: 0 });
+      continue; // network/timeout on this model — try next
     }
     lastStatus = upstream.status;
-    if (upstream.status === 404) continue; // model id retired — try next in chain
-    if (!upstream.ok) break;
+    tried.push({ model, status: upstream.status });
+    if (!upstream.ok) continue; // 400/403/404/429/5xx — try next model
     let data = null;
-    try { data = await upstream.json(); } catch (e) { /* fall through */ }
+    try { data = await upstream.json(); } catch (e) { continue; }
     const parts = data && data.candidates && data.candidates[0] &&
       data.candidates[0].content && data.candidates[0].content.parts;
-    const reply = Array.isArray(parts)
+    let reply = Array.isArray(parts)
       ? parts.map(p => p.text || '').join('').trim()
       : '';
-    if (reply) { res.status(200).json({ reply }); return; }
-    break;
+    if (!reply && data && typeof data.output_text === 'string') reply = data.output_text.trim();
+    if (reply) { res.status(200).json(debug ? { reply, tried } : { reply }); return; }
+    // OK but empty (safety block etc.) — try next model
   }
 
-  if (lastStatus === 429) {
-    res.status(429).json({ error: 'Aaj ki free online AI limit khatam ho gayi hai — kal phir try karein, tab tak offline jawab milega.' });
-  } else {
-    res.status(502).json({ error: 'Online Arc AI jawab nahi de saka — dobara try karein.' });
-  }
+  const errBody = lastStatus === 429
+    ? { error: 'Aaj ki free online ARC AI limit khatam ho gayi hai — kal phir try karein, tab tak offline jawab milega.' }
+    : { error: 'Online ARC AI jawab nahi de saka — dobara try karein.' };
+  if (debug) errBody.tried = tried; // model names + status codes only, never key/body
+  res.status(lastStatus === 429 ? 429 : 502).json(errBody);
 };
