@@ -447,3 +447,10 @@ html[dir="rtl"] .card.piccard .star{right:auto;left:6px}
 
 .dchips{flex-wrap:wrap;overflow-x:visible;padding:6px 0 10px}
 .dcaption{font-weight:700;text-align:center;margin:2px 0 8px}
+
+/* v3.6 rates/projects/whatsapp/diagram */
+.wabtn{background:#25d366;color:#06351a;border:0;border-radius:12px;padding:11px 16px;font-weight:700;cursor:pointer}
+.grandrow{border-top:2px solid var(--gold,#c9a227);margin-top:8px;padding-top:8px;font-size:1.05em}
+.projcard{border:1px solid rgba(201,162,39,.45)}
+.dimline{stroke:var(--gold,#c9a227);stroke-width:1.4}
+.dimtxt{font-weight:700}

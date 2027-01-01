@@ -1,7 +1,7 @@
-/* ARC VISION CONSTRUCTION v3.5.2 — offline cache.
+/* ARC VISION CONSTRUCTION v3.6 — offline cache.
    Core assets precached; calculator pictures (imgs/*.webp) precached one by one
    (a missing picture never breaks install) and runtime cache-first after that. */
-const CACHE='arc-vision-v3.5.2';
+const CACHE='arc-vision-v3.6';
 const ASSETS=['.','index.html','styles.css','app.js','manifest.webmanifest','logo.svg',
 'apple-touch-icon.svg','icon-192.svg','icon-512.svg','landing.html'];
 const IMGS=['brick-wall','slab','column','beam','lintel','tile',
