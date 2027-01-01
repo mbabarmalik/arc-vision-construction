@@ -454,3 +454,7 @@ html[dir="rtl"] .card.piccard .star{right:auto;left:6px}
 .projcard{border:1px solid rgba(201,162,39,.45)}
 .dimline{stroke:var(--gold,#c9a227);stroke-width:1.4}
 .dimtxt{font-weight:700}
+
+/* v3.7 Text to Speech buttons */
+.ttsbtn{white-space:nowrap}
+.msg .ttsbtn{margin-top:8px}
