@@ -1,4 +1,4 @@
-/* ARC VISION CONSTRUCTION v3.5.1 — ARC AI online backend (Vercel serverless).
+/* ARC VISION CONSTRUCTION v3.5.2 — ARC AI online backend (Vercel serverless).
    The Gemini API key lives ONLY in the Vercel environment variable
    GEMINI_API_KEY. It is never sent to the browser, never committed to git,
    and never included in any response. No dependencies — global fetch only.
@@ -10,17 +10,17 @@
 const MAX_MSG_CHARS = 4000;          // per message
 const MAX_MESSAGES = 12;             // history kept
 const MAX_IMAGE_B64 = 4 * 1024 * 1024 * 1.37; // ~4 MB image, base64 inflated
-const UPSTREAM_TIMEOUT_MS = 25000;
+const UPSTREAM_TIMEOUT_MS = 20000;
 
 // Free-tier models (Dec 2026). GEMINI_MODEL env var, if set, is tried first;
 // on ANY upstream non-OK (400/403/404 model retired, 429 quota per model)
 // we fall back down the chain and only give up after all models fail.
 const MODEL_CHAIN = [
   process.env.GEMINI_MODEL,
-  'gemini-helium',
+  'gemini-3.5-flash-lite',
   'gemini-3.8-flash',
-  'gemini-4-hydrogen',
-  'gemini-2.5-flash'
+  'gemini-3.1-flash-lite',
+  'gemini-helium'
 ].filter((m, i, a) => m && a.indexOf(m) === i);
 
 const SYSTEM_PROMPT = [
@@ -72,6 +72,27 @@ async function callGemini(model, payload, key) {
   } finally {
     clearTimeout(timer);
   }
+}
+
+
+// Self-heal: if every named model fails (renamed/retired), ask Google which
+// models this key can actually use and try flash models from that list.
+async function discoverModels(key) {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 10000);
+  try {
+    const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=200', {
+      signal: ctrl.signal, headers: { 'x-goog-api-key': key }
+    });
+    if (!r.ok) return [];
+    const d = await r.json();
+    return (d.models || [])
+      .filter(m => (m.supportedGenerationMethods || []).includes('generateContent'))
+      .map(m => String(m.name || '').replace(/^models\//, ''))
+      .filter(n => /flash/i.test(n) && !/tts|image|live|audio/i.test(n))
+      .sort((a, b) => (/lite/i.test(b) ? 1 : 0) - (/lite/i.test(a) ? 1 : 0))
+      .slice(0, 3);
+  } catch (e) { return []; } finally { clearTimeout(timer); }
 }
 
 module.exports = async function handler(req, res) {
@@ -142,13 +163,22 @@ module.exports = async function handler(req, res) {
   const payload = {
     system_instruction: { parts: [{ text: SYSTEM_PROMPT }] },
     contents,
-    generationConfig: { temperature: 0.6, maxOutputTokens: 1200 }
+    generationConfig: { temperature: 0.6, maxOutputTokens: 900, thinkingConfig: { thinkingLevel: 'low' } }
   };
 
   const debug = String(req.headers['x-arc-debug'] || '') === '1';
   const tried = [];
   let lastStatus = 0;
-  for (const model of MODEL_CHAIN) {
+  const queue = MODEL_CHAIN.slice();
+  let discovered = false;
+  while (queue.length || !discovered) {
+    if (!queue.length) {
+      discovered = true;
+      for (const dm of await discoverModels(key))
+        if (!tried.some(t => t.model === dm)) queue.push(dm);
+      if (!queue.length) break;
+    }
+    const model = queue.shift();
     let upstream;
     try {
       upstream = await callGemini(model, payload, key);
