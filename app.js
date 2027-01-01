@@ -1,5 +1,5 @@
 'use strict';
-/* ARC VISION CONSTRUCTION v3.5.1 — iOS PWA (web).
+/* ARC VISION CONSTRUCTION v3.5.2 — iOS PWA (web).
    Calculators/formulas ported from Android Java source. Offline, no CDN. */
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -17,7 +17,7 @@ function mortarSplit(wet,c,s,dryF){const dry=wet*dryF,cemVol=dry*c/(c+s);
   return[cemVol,Math.ceil(cemVol*1440/35.3147/50),dry*s/(c+s)];}
 const kgPerM=areaMm2=>areaMm2*0.00785;
 const barKgM=diaMm=>diaMm*diaMm/162.0;
-/* v3.5.1 shared state set by calcView (openings / tank shape / tie override) */
+/* v3.5.2 shared state set by calcView (openings / tank shape / tie override) */
 let OPEN_OVERRIDE=null,TANK_OPTS=null,TIE_OPTS=null,CIRC_OPTS=null;
 function circArea(l,w){return (CIRC_OPTS&&CIRC_OPTS.dia>0)?Math.PI*CIRC_OPTS.dia*CIRC_OPTS.dia/4:l*w;}
 function openAreaOf(v,i){if(OPEN_OVERRIDE!==null&&OPEN_OVERRIDE!==undefined)return OPEN_OVERRIDE;
@@ -1746,8 +1746,8 @@ function parseVoice(raw){
   const nums=[],inchCtx=[],toks=s.trim().split(/\s+/).filter(Boolean);
   toks.forEach((t,i)=>{let v=parseFloat(t);if(isNaN(v))v=NUMWORDS[t];
     if(v!==undefined&&!isNaN(v)){let inch=false;
-      for(let j=Math.max(0,i-2);j<Math.min(toks.length,i+3);j++)
-        if(hasAny(toks[j],'inch','inchi','moti','mota','thickness','thick','انچ'))inch=true;
+      if(hasAny(toks[i+1]||'','inch','inchi','moti','mota','انچ'))inch=true;
+      if(hasAny(toks[i-1]||'','thickness','thick','motai'))inch=true;
       nums.push(v);inchCtx.push(inch);}});
   const dims=[];
   nums.forEach((v,i)=>{if(inchCtx[i]&&!p.thicknessIn&&v<=24)p.thicknessIn=v;else dims.push(v);});
@@ -2254,7 +2254,7 @@ function homeView(){
     <b>Add to Home Screen</b>. Phir app offline bhi chalegi.
     <button class="mini" id="dismissInstall">Samajh gaya</button></div>`:''}
   <div class="hero">
-    <div><h1>ARC VISION</h1><p>CONSTRUCTION • 62 calculators • offline • v3.5.1</p></div>
+    <div><h1>ARC VISION</h1><p>CONSTRUCTION • 62 calculators • offline • v3.5.2</p></div>
     <button class="goldbtn" data-go="voice">${toolIcon('mic')} ARC AI Voice</button>
     <button class="ghostbtn" data-go="structure">ARC AI Structure Design</button>
   </div>
@@ -2270,7 +2270,7 @@ function homeView(){
       <div class="cardmeta"><div class="ctitle">${esc(c.title)}</div>
       <div class="ccat">${esc(c.category)}</div></div>
     </div>`).join('')||'<p class="muted">Koi calculator nahi mila.</p>'}</div>`}
-  <p class="foot">ARC VISION CONSTRUCTION v3.5.1 • Estimates planning ke liye hain — structural design engineer se confirm karein.</p>`,'home');
+  <p class="foot">ARC VISION CONSTRUCTION v3.5.2 • Estimates planning ke liye hain — structural design engineer se confirm karein.</p>`,'home');
   const s=$('#search');s.addEventListener('input',()=>{curQuery=s.value;
     const pos=s.selectionStart;homeView();const s2=$('#search');s2.focus();s2.setSelectionRange(pos,pos);});
   $$('[data-cat]').forEach(b=>b.onclick=()=>{curCat=b.dataset.cat;homeView();});
@@ -2493,7 +2493,7 @@ function calcView(id){
   $('#saveBtn').onclick=()=>saveEstimate(c.title,rows);
   $('#shareBtn').onclick=()=>shareText(c.title+' — ARC VISION',
     c.title+'\n'+rows.map(r=>r[0]==='#HEAD'?r[1]+': '+r[2]:r[0]==='#SEC'?'\n'+r[1]:r[0]==='#NOTE'?'\n'+r[1]:r[0]+': '+r[1]).join('\n'));
-  /* ---- v3.5.1 special panel wiring ---- */
+  /* ---- v3.5.2 special panel wiring ---- */
   const paintOpenings=()=>{const el=$('#openRows');if(!el)return;
     el.innerHTML=openings.map((o,i)=>`<div class="openrow">
       <b>${esc(o.type)} ${i+1}</b>
